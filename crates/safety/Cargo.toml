@@ -8,3 +8,4 @@ description = "Safety supervisor FSM, sensor watchdogs, and invariant enforcemen
 
 [dependencies]
 rustrbo-core = { workspace = true }
+serde = { workspace = true }

@@ -1,0 +1,52 @@
+[robot]
+name = "rustrbo-diffdrive-sim"
+mode = "Wheeled"
+control_hz = 50
+mass_kg = 4.5
+
+[limits]
+max_linear_vel = 1.2
+max_lateral_vel = 0.0
+max_angular_vel = 2.0
+max_linear_accel = 1.5
+max_tilt_roll = 0.45
+max_tilt_pitch = 0.45
+min_collision_distance = 0.25
+
+[safety]
+imu_timeout_ms = 100
+lidar_timeout_ms = 200
+odometry_timeout_ms = 100
+heartbeat_timeout_ms = 500
+min_battery_voltage = 10.5
+max_battery_current = 20.0
+low_confidence_min = 0.3
+low_confidence_max = 0.6
+require_lidar = true
+
+[extrinsics.imu_offset]
+position = { x = 0.0, y = 0.0, z = 0.08 }
+orientation = { roll = 0.0, pitch = 0.0, yaw = 0.0 }
+
+[extrinsics.lidar_offset]
+position = { x = 0.12, y = 0.0, z = 0.18 }
+orientation = { roll = 0.0, pitch = 0.0, yaw = 0.0 }
+
+[extrinsics.camera_offset]
+position = { x = 0.16, y = 0.0, z = 0.14 }
+orientation = { roll = 0.0, pitch = 0.0, yaw = 0.0 }
+
+[hardware]
+backend = "Mock"
+telemetry_bind = "127.0.0.1:8080"
+
+[diff_drive]
+wheel_radius = 0.05
+track_width = 0.30
+max_wheel_vel = 1.5
+
+[diff_drive.pid]
+kp = 1.8
+ki = 0.25
+kd = 0.05
+integral_limit = 1.0

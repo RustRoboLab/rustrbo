@@ -1,0 +1,56 @@
+[robot]
+name = "rustrbo-quadruped-sim"
+mode = "Quadruped"
+control_hz = 100
+mass_kg = 14.0
+
+[limits]
+max_linear_vel = 1.5
+max_lateral_vel = 0.6
+max_angular_vel = 1.8
+max_linear_accel = 2.0
+max_tilt_roll = 0.60
+max_tilt_pitch = 0.65
+min_collision_distance = 0.30
+
+[safety]
+imu_timeout_ms = 50
+lidar_timeout_ms = 150
+odometry_timeout_ms = 50
+heartbeat_timeout_ms = 300
+min_battery_voltage = 22.2
+max_battery_current = 60.0
+low_confidence_min = 0.3
+low_confidence_max = 0.6
+require_lidar = true
+
+[extrinsics.imu_offset]
+position = { x = 0.0, y = 0.0, z = 0.02 }
+orientation = { roll = 0.0, pitch = 0.0, yaw = 0.0 }
+
+[extrinsics.lidar_offset]
+position = { x = 0.22, y = 0.0, z = 0.10 }
+orientation = { roll = 0.0, pitch = 0.0, yaw = 0.0 }
+
+[extrinsics.camera_offset]
+position = { x = 0.28, y = 0.0, z = 0.04 }
+orientation = { roll = 0.0, pitch = 0.15, yaw = 0.0 }
+
+[hardware]
+backend = "Mock"
+telemetry_bind = "127.0.0.1:8080"
+
+[quadruped]
+hip_length = 0.08
+thigh_length = 0.21
+calf_length = 0.21
+body_length = 0.42
+body_width = 0.22
+nominal_body_height = 0.28
+min_body_height = 0.16
+max_body_height = 0.36
+max_step_height = 0.19
+max_joint_torque = 24.0
+max_joint_vel = 18.0
+default_kp = 35.0
+default_kd = 1.2
