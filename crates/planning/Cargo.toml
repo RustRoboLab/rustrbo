@@ -1,0 +1,10 @@
+[package]
+name = "rustrbo-planning"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Occupancy grid, A*, DWA, stair-step feasibility, and Behavior Tree skeleton"
+
+[dependencies]
+rustrbo-core = { workspace = true }

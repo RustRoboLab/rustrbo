@@ -1,0 +1,10 @@
+[package]
+name = "rustrbo-blackbox"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Async MCAP record/replay blackbox and automatic edge-case tagging for RustRbo"
+
+[dependencies]
+rustrbo-core = { workspace = true }

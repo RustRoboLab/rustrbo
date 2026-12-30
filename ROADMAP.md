@@ -1,0 +1,15 @@
+# RustRbo Roadmap
+
+Production-grade, zero-panic, locomotion-agnostic Rust autonomy stack (wheeled `DiffDrive` & walking/stair-climbing 12-DOF `Quadruped`).
+
+- [x] **Milestone 1**: Workspace scaffold, `ARCHITECTURE.md`, `AGENTS.md`, `ROADMAP.md`, `PROGRESS.md`, and complete `no_std` `rustrbo-core` contracts + unit tests.
+- [ ] **Milestone 2**: `crates/config` (typed TOML schema + startup validation for wheeled & quadruped robots + sample files in `configs/robot_sim_diffdrive.toml` and `configs/robot_sim_quadruped.toml`) AND `crates/safety` (FSM: `Init`, `Idle`, `Autonomous`, `ManualOverride`, `EmergencyStop`, `Fault`, sensor watchdogs, tilt/battery/velocity invariants, unit tests).
+- [ ] **Milestone 3**: `crates/control` — DiffDrive forward/inverse kinematics, PID with anti-windup, slew-rate limiter, AND Quadruped 3-DOF analytical Inverse Kinematics (hip/thigh/calf), trot gait generator, stair-climbing step-height & body-pitch adaptation, MIT FOC joint command generator, unit tests.
+- [ ] **Milestone 4**: `crates/estimation` — Wheel odometry, legged contact-based odometry, and Extended Kalman Filter (EKF) fusing odometry + IMU, tested on noisy circular trajectory proving reduced drift vs raw odometry.
+- [ ] **Milestone 5**: `crates/planning` — 2D Occupancy Grid + A* global planner + DWA (Dynamic Window Approach) local planner with dynamic acceleration limits + elevation/stair step-feasibility check + System 2 Behavior Tree skeleton + unit tests.
+- [ ] **Milestone 6**: `crates/blackbox` — Async MCAP Record & Replay recorder/reader (writing valid MCAP records) + automatic edge-case tagging on low AI confidence or Safety Supervisor intervention + round-trip tests.
+- [ ] **Milestone 7**: `crates/perception-ai` — Async `InferenceEngine` worker with drop-oldest bounded channel, mock backend + optional `ort` (ONNX Runtime) feature, confidence thresholding & graceful fallback to LiDAR-only mode + non-blocking producer tests.
+- [ ] **Milestone 8**: `crates/hal` — `MockHardware` physics-lite SIL backend (supporting both DiffDrive and Quadruped stair/flat stepping) + Linux SocketCAN (MIT BLDC actuator 8-byte CAN frame pack/unpack) & UART/RS485 driver skeletons with reconnect/timeout state machines + unit tests.
+- [ ] **Milestone 9**: `crates/telemetry` — Lightweight Axum HTTP + WebSocket server (`/health`, `/state`, `/ws`) + embedded single-page HTML/JS live diagnostics dashboard + HTTP/JSON tests.
+- [ ] **Milestone 10**: `crates/runtime` + workspace `tests/` (Headless SIL Harness) — Assemble System 0 deterministic tick loop (50–100 Hz) + System 1 async Tokio tasks into `rustrbo` CLI binary (`--config`, `--sim-steps`, `--record`, `--replay`) + headless SIL integration tests (obstacle avoidance without collision, LiDAR dropout triggers `EmergencyStop`, quadruped stair-step stability, MCAP replay regression).
+- [ ] **Milestone 11**: Polish & OpenSource Release Prep — Comprehensive `README.md` (architecture diagram, quickstart, quadruped & wheeled hardware BOM), `.github/workflows/ci.yml`, `cargo fmt --check`, final full workspace verification.

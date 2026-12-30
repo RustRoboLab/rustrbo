@@ -1,0 +1,10 @@
+[package]
+name = "rustrbo-control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "DiffDrive PID/kinematics and Quadruped 3-DOF IK/gait/stair-climbing controllers"
+
+[dependencies]
+rustrbo-core = { workspace = true }

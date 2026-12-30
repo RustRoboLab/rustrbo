@@ -1,0 +1,10 @@
+[package]
+name = "rustrbo-perception-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Async ML/AI perception pipeline with drop-oldest channel and ONNX Runtime hook"
+
+[dependencies]
+rustrbo-core = { workspace = true }

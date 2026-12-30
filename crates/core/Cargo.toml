@@ -1,0 +1,19 @@
+[package]
+name = "rustrbo-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "no_std core SI units, geometry, locomotion, sensor, safety, and trait contracts for RustRbo"
+
+[features]
+default = ["std"]
+std = ["alloc", "serde/std"]
+alloc = ["serde/alloc"]
+
+[dependencies]
+serde = { workspace = true }
+libm = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

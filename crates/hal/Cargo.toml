@@ -1,0 +1,10 @@
+[package]
+name = "rustrbo-hal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Hardware abstraction layer: Mock SIL, SocketCAN MIT BLDC frames, and UART/RS485"
+
+[dependencies]
+rustrbo-core = { workspace = true }

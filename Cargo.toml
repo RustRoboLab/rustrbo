@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/config",
+    "crates/safety",
+    "crates/control",
+    "crates/estimation",
+    "crates/planning",
+    "crates/perception-ai",
+    "crates/blackbox",
+    "crates/hal",
+    "crates/telemetry",
+    "crates/runtime",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["Maciej Myszkiewicz"]
+
+[workspace.dependencies]
+serde = { version = "1", default-features = false, features = ["derive"] }
+serde_json = "1"
+libm = "0.2"
+rustrbo-core = { path = "crates/core" }
