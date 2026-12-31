@@ -4,10 +4,25 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 18 (Phase 1 & Phase 2 Complete — Hardware Bring-Up Guide, ARM64 Release CI & Release Polish)
-- **Next Milestone**: None (all 18 milestones in `ROADMAP.md` are complete)
+- **Last Completed**: Milestone 19 (Real Hardware Transport Pipelines — Phase 3 started)
+- **Next Milestone**: Milestone 20 (`crates/sim-bridge` — 3D Physics Simulator Bridge)
 
 ## Log
+
+### Milestone 19 — Completed (2026-12-31)
+- Pushed all 12 Phase 1+2 commits to `origin/main` (`da332fe..691ffc9`).
+- Launched **Phase 3** roadmap (Milestones 19–24) in `ROADMAP.md`: `#![no_std]` hardware pipelines, 3D physics simulator bridge (`rustrbo-sim-bridge`), semantic visual-LiDAR costmap fusion, online SLAM scan-matching loop, Pure Pursuit corner-rounding path follower, and fleet Prometheus `/metrics` + MCAP diagnostics.
+- Extended `#![no_std]` zero-alloc `crates/hal` (`rustrbo-hal`):
+  - `uart.rs`: added wire-framing constants (`UART_SYNC_0 = 0xAA`, `UART_SYNC_1 = 0x55`, `MAX_UART_WIRE_LEN`), `UartFrame::to_wire_bytes`, and `UartFrame::from_wire_bytes` with checksum validation.
+  - `pipelines.rs`: added `SerialPort` trait, fixed-capacity ring-buffered `LoopbackSerialPort<N>`, resynchronizing streaming `Ld19SerialPipeline` & `Wt901SerialPipeline`, `QuadrupedCanBusController<B: CanBus>` (`enable_all`, `zero_all`, `poll_feedback`, 12-DOF MIT `Actuator::apply`, `MIT_DISABLE_MOTOR` E-STOP broadcast), and `DiffDriveUartController<P: SerialPort>`.
+  - `lib.rs`: re-exported `pipelines` and wire-framing constants.
+- Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-hal --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (101 passed: 9 core, 6 config, 6 safety, 13 control, 7 estimation, 10 planning, 4 blackbox, 4 perception-ai, 21 hal, 4 telemetry, 7 bridge, 2 runtime unit, 8 SIL integration; 0 failed)
+- Next milestone: **Milestone 20** (`rustrbo-sim-bridge` 3D Physics Simulator Bridge).
 
 ### Milestone 18 — Completed (2026-12-31)
 - Added `docs/HARDWARE_BRINGUP.md`: 15-minute deployment guide for Raspberry Pi 5 / Jetson Orin Nano covering release tarball install & `aarch64-unknown-linux-gnu` cross-compile, `udev` rules (`/dev/rustrbo-{lidar,imu,mcu}`), LD19/WT901/ESP32 UART & SocketCAN `can0` setup (including canonical 12-DOF motor ID table), `systemd` unit, live `<canvas>` console / REST API / Zenoh topics, and mandatory safety pre-flight checklist.

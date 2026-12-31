@@ -6,6 +6,9 @@ use rustrbo_core::units::TimestampNs;
 use serde::{Deserialize, Serialize};
 
 pub const MAX_UART_PAYLOAD: usize = 64;
+pub const UART_SYNC_0: u8 = 0xAA;
+pub const UART_SYNC_1: u8 = 0x55;
+pub const MAX_UART_WIRE_LEN: usize = 5 + MAX_UART_PAYLOAD;
 
 /// Computes a lightweight XOR checksum over a byte slice.
 pub fn crc8_xor(bytes: &[u8]) -> u8 {
@@ -65,6 +68,62 @@ impl UartFrame {
             dst.copy_from_slice(&r);
         }
         Self::new(0x10, &buf)
+    }
+
+    /// Serializes this frame into `[0xAA, 0x55, msg_type, len, payload.., checksum]`.
+    pub fn to_wire_bytes(&self, out: &mut [u8]) -> Result<usize, CoreError> {
+        let data = self.payload();
+        let total = 5 + data.len();
+        if out.len() < total {
+            return Err(CoreError::BufferFull);
+        }
+        if let Some(slot) = out.get_mut(0) {
+            *slot = UART_SYNC_0;
+        }
+        if let Some(slot) = out.get_mut(1) {
+            *slot = UART_SYNC_1;
+        }
+        if let Some(slot) = out.get_mut(2) {
+            *slot = self.msg_type;
+        }
+        if let Some(slot) = out.get_mut(3) {
+            *slot = self.len;
+        }
+        if let Some(dst) = out.get_mut(4..4 + data.len()) {
+            dst.copy_from_slice(data);
+        }
+        if let Some(slot) = out.get_mut(4 + data.len()) {
+            *slot = self.checksum;
+        }
+        Ok(total)
+    }
+
+    /// Decodes a wire-framed UART packet, returning `(frame, bytes_consumed)`.
+    pub fn from_wire_bytes(raw: &[u8]) -> Result<(Self, usize), CoreError> {
+        if raw.len() < 5 {
+            return Err(CoreError::InvalidInput);
+        }
+        if raw.first().copied() != Some(UART_SYNC_0) || raw.get(1).copied() != Some(UART_SYNC_1) {
+            return Err(CoreError::InvalidInput);
+        }
+        let msg_type = *raw.get(2).ok_or(CoreError::InvalidInput)?;
+        let len_u8 = *raw.get(3).ok_or(CoreError::InvalidInput)?;
+        let len = len_u8 as usize;
+        if len > MAX_UART_PAYLOAD {
+            return Err(CoreError::OutOfRange);
+        }
+        let total = 5 + len;
+        if raw.len() < total {
+            return Err(CoreError::InvalidInput);
+        }
+        let data = raw.get(4..4 + len).ok_or(CoreError::InvalidInput)?;
+        let checksum = *raw.get(4 + len).ok_or(CoreError::InvalidInput)?;
+        let expected = msg_type ^ len_u8 ^ crc8_xor(data);
+        if checksum != expected {
+            return Err(CoreError::InvalidInput);
+        }
+        let frame = Self::new(msg_type, data)?;
+        Ok((frame, total))
     }
 }
 
@@ -247,5 +306,30 @@ mod tests {
         );
         assert_eq!(drv.state(), UartLinkState::Connected);
         assert_eq!(drv.retries(), 0);
+    }
+
+    #[test]
+    fn uart_frame_wire_roundtrip_and_checksum_error() {
+        let cmd = WheelCommand {
+            timestamp: TimestampNs::from_millis(25),
+            left_vel: MetersPerSecond::new(0.75),
+            right_vel: MetersPerSecond::new(-0.5),
+        };
+        let frame = UartFrame::encode_wheel_command(&cmd).expect("encode");
+        let mut wire = [0u8; MAX_UART_WIRE_LEN];
+        let written = frame.to_wire_bytes(&mut wire).expect("to_wire_bytes");
+        assert_eq!(written, 13);
+
+        let (decoded, consumed) =
+            UartFrame::from_wire_bytes(&wire[..written]).expect("from_wire_bytes");
+        assert_eq!(consumed, written);
+        assert_eq!(decoded, frame);
+
+        // Corrupted checksum must fail.
+        wire[written - 1] ^= 0x01;
+        assert_eq!(
+            UartFrame::from_wire_bytes(&wire[..written]),
+            Err(CoreError::InvalidInput)
+        );
     }
 }

@@ -13,6 +13,7 @@ pub mod can_mit;
 pub mod imu_codec;
 pub mod lidar_codec;
 pub mod mock;
+pub mod pipelines;
 pub mod uart;
 
 pub use can_mit::{
@@ -32,4 +33,11 @@ pub use mock::{
     DynamicObstacle, MAX_DYNAMIC_OBSTACLES, MAX_MOCK_OBSTACLES, MockHardware, MockHardwareConfig,
     ObstacleRect, SensorNoiseConfig, StairProfile,
 };
-pub use uart::{MAX_UART_PAYLOAD, UartConfig, UartDriver, UartFrame, UartLinkState, crc8_xor};
+pub use pipelines::{
+    DiffDriveUartController, Ld19SerialPipeline, LoopbackSerialPort, QuadrupedCanBusController,
+    SerialPort, Wt901SerialPipeline,
+};
+pub use uart::{
+    MAX_UART_PAYLOAD, MAX_UART_WIRE_LEN, UART_SYNC_0, UART_SYNC_1, UartConfig, UartDriver,
+    UartFrame, UartLinkState, crc8_xor,
+};
