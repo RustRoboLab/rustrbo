@@ -4,10 +4,27 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 9 (`rustrbo-telemetry` — Axum HTTP/WS dashboard)
-- **Next Milestone**: Milestone 10 (`rustrbo-runtime` + headless SIL integration tests)
+- **Last Completed**: Milestone 10 (`rustrbo-runtime` single binary + headless SIL integration tests)
+- **Next Milestone**: Milestone 11 (Polish, Hardware BOM, GitHub Actions CI, `cargo fmt --check`)
 
 ## Log
+
+### Milestone 10 — Completed (2026-12-31)
+- Implemented `crates/runtime` (`rustrbo-runtime` lib + `rustrbo` binary):
+  - `cli.rs`: zero-dependency CLI parser supporting `--config`, `--sim-steps`, `--record`, `--replay`, `--telemetry`, and `--help`.
+  - `engine.rs`: `RuntimeEngine` composing all 10 sibling crates (`config`, `safety`, `control`, `estimation`, `planning`, `perception-ai`, `blackbox`, `hal`, `telemetry`) with System 0 deterministic loop, 10 Hz throttled System 1 DWA planning, System 2 Behavior Tree tick, non-blocking perception/blackbox/telemetry hooks, `run_headless_sil`, and `replay_mcap`.
+  - `main.rs`: zero-panic async Tokio entrypoint returning clean `ExitCode`.
+- Added end-to-end headless SIL harness (`crates/runtime/tests/sil_harness.rs`):
+  - `diffdrive_obstacle_avoidance_without_collision`
+  - `lidar_dropout_triggers_safe_stop_and_halts_motion`
+  - `quadruped_stair_climb_remains_stable_within_tilt_limits`
+  - `mcap_record_and_replay_regression_captures_edge_cases`
+- Verification:
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (70 passed: 9 core, 6 config, 6 safety, 10 control, 6 estimation, 9 planning, 4 blackbox, 4 perception-ai, 8 hal, 2 telemetry, 2 runtime unit, 4 SIL integration; 0 failed)
+  - `cargo run -p rustrbo-runtime -- --help` — PASS
+- Next milestone: **Milestone 11** (OpenSource Release Prep).
 
 ### Milestone 9 — Completed (2026-12-31)
 - Added `axum` (`0.8`, `ws` feature) and Tokio `net` feature to root workspace dependencies.

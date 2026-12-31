@@ -494,7 +494,19 @@ dependencies = [
 name = "rustrbo-runtime"
 version = "0.1.0"
 dependencies = [
+ "rustrbo-blackbox",
+ "rustrbo-config",
+ "rustrbo-control",
  "rustrbo-core",
+ "rustrbo-estimation",
+ "rustrbo-hal",
+ "rustrbo-perception-ai",
+ "rustrbo-planning",
+ "rustrbo-safety",
+ "rustrbo-telemetry",
+ "serde",
+ "thiserror",
+ "tokio",
 ]
 
 [[package]]

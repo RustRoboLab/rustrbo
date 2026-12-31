@@ -6,9 +6,25 @@ license.workspace = true
 authors.workspace = true
 description = "Single-binary RustRbo runtime composing System 0 deterministic loop and System 1 async tasks"
 
+[lib]
+name = "rustrbo_runtime"
+path = "src/lib.rs"
+
 [[bin]]
 name = "rustrbo"
 path = "src/main.rs"
 
 [dependencies]
 rustrbo-core = { workspace = true }
+rustrbo-config = { path = "../config" }
+rustrbo-safety = { path = "../safety" }
+rustrbo-control = { path = "../control" }
+rustrbo-estimation = { path = "../estimation" }
+rustrbo-planning = { path = "../planning" }
+rustrbo-perception-ai = { path = "../perception-ai" }
+rustrbo-blackbox = { path = "../blackbox" }
+rustrbo-hal = { path = "../hal" }
+rustrbo-telemetry = { path = "../telemetry" }
+serde = { workspace = true, features = ["std"] }
+thiserror = { workspace = true }
+tokio = { workspace = true }
