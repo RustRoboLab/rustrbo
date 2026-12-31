@@ -4,10 +4,26 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 17 (Dynamic SIL Scenarios & Regression Suite)
-- **Next Milestone**: Milestone 18 (Hardware Bring-Up Guide, ARM64 Cross-Compile CI & Phase 2 Release Polish)
+- **Last Completed**: Milestone 18 (Phase 1 & Phase 2 Complete — Hardware Bring-Up Guide, ARM64 Release CI & Release Polish)
+- **Next Milestone**: None (all 18 milestones in `ROADMAP.md` are complete)
 
 ## Log
+
+### Milestone 18 — Completed (2026-12-31)
+- Added `docs/HARDWARE_BRINGUP.md`: 15-minute deployment guide for Raspberry Pi 5 / Jetson Orin Nano covering release tarball install & `aarch64-unknown-linux-gnu` cross-compile, `udev` rules (`/dev/rustrbo-{lidar,imu,mcu}`), LD19/WT901/ESP32 UART & SocketCAN `can0` setup (including canonical 12-DOF motor ID table), `systemd` unit, live `<canvas>` console / REST API / Zenoh topics, and mandatory safety pre-flight checklist.
+- Added `.github/workflows/release.yml`: tagged release matrix building `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` archives with SHA-256 checksums and publishing GitHub Releases via `softprops/action-gh-release@v2`.
+- Updated `.github/workflows/ci.yml` to also verify `rustrbo-bridge --features zenoh` (`check`, `clippy -D warnings`, `test`).
+- Updated `README.md` and `ARCHITECTURE.md` to reflect all 12 workspace crates, Phase 2 subsystems (`LD19`/`WT901` codecs, `OccupancyMapper`, `ScanMatcher`, `quadruped_dynamics`, `<canvas>` console & operator REST API, `rustrbo-bridge`), `--scenario`/`--export-csv` quickstart commands, and link to `docs/HARDWARE_BRINGUP.md`.
+- Full CI Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-{core,safety,control,estimation,hal} --no-default-features` — PASS (all 5 `no_std` crates)
+  - `cargo check -p rustrbo-perception-ai --features onnx` — PASS
+  - `cargo check -p rustrbo-bridge --features zenoh` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo clippy -p rustrbo-bridge --all-targets --features zenoh -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (95 passed: 9 core, 6 config, 6 safety, 13 control, 7 estimation, 10 planning, 4 blackbox, 4 perception-ai, 15 hal, 4 telemetry, 7 bridge, 2 runtime unit, 8 SIL integration; 0 failed)
+  - `cargo test -p rustrbo-bridge --features zenoh` — PASS (8 passed, 0 failed)
+- Recurring Phase 2 30-minute milestone cron (`task-531`) stopped upon completion of all 18 milestones.
 
 ### Milestone 17 — Completed (2026-12-31)
 - Extended `#![no_std]` zero-alloc `crates/hal/src/mock.rs`:

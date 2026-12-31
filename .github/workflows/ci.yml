@@ -36,11 +36,17 @@ jobs:
           cargo check -p rustrbo-estimation --no-default-features
           cargo check -p rustrbo-hal --no-default-features
 
-      - name: Check optional ONNX feature hook
-        run: cargo check -p rustrbo-perception-ai --features onnx
+      - name: Check optional ONNX and Zenoh feature hooks
+        run: |
+          cargo check -p rustrbo-perception-ai --features onnx
+          cargo check -p rustrbo-bridge --features zenoh
 
       - name: Clippy (-D warnings)
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo clippy -p rustrbo-bridge --all-targets --features zenoh -- -D warnings
 
       - name: Workspace unit & SIL integration tests
-        run: cargo test --workspace
+        run: |
+          cargo test --workspace
+          cargo test -p rustrbo-bridge --features zenoh
