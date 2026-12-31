@@ -4,10 +4,26 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 15 (Interactive `<canvas>` Telemetry Console & Operator REST API)
-- **Next Milestone**: Milestone 16 (`crates/bridge` — Zenoh / ROS 2 Interoperability Bridge)
+- **Last Completed**: Milestone 16 (`crates/bridge` — Zenoh / ROS 2 Interoperability Bridge)
+- **Next Milestone**: Milestone 17 (Dynamic SIL Scenarios & Regression Suite)
 
 ## Log
+
+### Milestone 16 — Completed (2026-12-31)
+- Added 12th workspace crate `crates/bridge` (`rustrbo-bridge`) enforcing zero-panic policy (`#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic))]`) and flat dependency graph (depends only on `rustrbo-core`, `serde`, `serde_json`, `thiserror`):
+  - `topics.rs`: canonical Zenoh / ROS 2 topic constants (`/rt/cmd_vel`, `/rt/odom`, `/rt/scan`, `/rt/imu`, `/rt/joint_states`, `/rt/safety/state`), `BridgeTopic` enum with ROS 2 type names, namespace-aware `key_expr`, and `parse_topic`.
+  - `codec.rs`: ROS 2-compatible JSON primitives (`RosTime`, `RosHeader`, `RosVector3`, `RosPoint`, `RosQuaternion`, `RosEnvelope`), canonical 12-DOF quadruped joint names (`fl_hip`..`rr_calf`), lossless SI codecs for all 6 message types (`RosTwistMsg`, `RosOdometryMsg`, `RosLaserScanMsg`, `RosImuMsg`, `RosJointStateMsg`, `RosSafetyStateMsg`), finite/bounds/duplicate validation, and `encode_json`/`decode_json`.
+  - `transport.rs`: `BridgeError`, `BridgeMessage`, `QueuePolicy`, `PubSubTransport` trait, in-process FIFO `LoopbackTransport`, `ZenohBridgeConfig`, feature-gated `ZenohTransport` hook (`--features zenoh`), and typed `BridgeNode<T>` facade.
+- Registered `crates/bridge` in root `Cargo.toml` workspace members.
+- Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-bridge --features zenoh` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo clippy -p rustrbo-bridge --all-targets --features zenoh -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (89 passed: 9 core, 6 config, 6 safety, 13 control, 7 estimation, 10 planning, 4 blackbox, 4 perception-ai, 13 hal, 4 telemetry, 7 bridge, 2 runtime unit, 4 SIL integration; 0 failed)
+  - `cargo test -p rustrbo-bridge --features zenoh` — PASS (8 passed, 0 failed)
+- Next milestone: **Milestone 17** (Dynamic SIL Scenarios & Regression Suite).
 
 ### Milestone 15 — Completed (2026-12-31)
 - Extended `crates/telemetry` (`rustrbo-telemetry`):

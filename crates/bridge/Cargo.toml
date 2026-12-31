@@ -1,0 +1,19 @@
+[package]
+name = "rustrbo-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Zenoh and ROS 2 interoperability bridge with canonical topics and JSON codecs"
+
+[features]
+default = []
+# Enable hook for external Zenoh (`zenoh`) session integration without requiring native deps in offline CI.
+zenoh = []
+
+[dependencies]
+rustrbo-core = { workspace = true }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

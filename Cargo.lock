@@ -427,6 +427,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustrbo-bridge"
+version = "0.1.0"
+dependencies = [
+ "rustrbo-core",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "rustrbo-config"
 version = "0.1.0"
 dependencies = [

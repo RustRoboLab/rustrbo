@@ -11,6 +11,7 @@ members = [
     "crates/blackbox",
     "crates/hal",
     "crates/telemetry",
+    "crates/bridge",
     "crates/runtime",
 ]
 
