@@ -4,10 +4,22 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 14 (`no_std` Advanced Quadruped Dynamics)
-- **Next Milestone**: Milestone 15 (Interactive Telemetry Console & Operator Teleop API)
+- **Last Completed**: Milestone 15 (Interactive `<canvas>` Telemetry Console & Operator REST API)
+- **Next Milestone**: Milestone 16 (`crates/bridge` — Zenoh / ROS 2 Interoperability Bridge)
 
 ## Log
+
+### Milestone 15 — Completed (2026-12-31)
+- Extended `crates/telemetry` (`rustrbo-telemetry`):
+  - `server.rs`: added `lidar_xy`/`path_xy` (`#[serde(default)]`) to `TelemetrySnapshot`, `downsample_lidar_xy`, `OperatorCommand`/`OperatorMode`/`OperatorCommandReceiver`, `TelemetryState::with_commands` bounded queue, and REST endpoints `POST /api/estop`, `POST /api/reset`, `POST /api/mode`, `POST /api/teleop` (returning `202 Accepted`, `400` on non-finite teleop, `429 Too Many Requests` on full queue, `503` when disabled).
+  - `dashboard.rs`: added HTML5 `<canvas id="map-canvas">` rendering grid, planned path polyline, LiDAR hit points, and robot pose heading arrow, plus E-STOP/RESET/AUTO/MANUAL/IDLE buttons and teleop pad.
+- Wired live `lidar_xy` and `path_xy` into `TelemetryPublisher::publish` inside `crates/runtime/src/engine.rs`.
+- Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (82 passed: 9 core, 6 config, 6 safety, 13 control, 7 estimation, 10 planning, 4 blackbox, 4 perception-ai, 13 hal, 4 telemetry, 2 runtime unit, 4 SIL integration; 0 failed)
+- Next milestone: **Milestone 16** (`rustrbo-bridge` Zenoh / ROS 2 Interoperability Bridge).
 
 ### Milestone 14 — Completed (2026-12-31)
 - Implemented `#![no_std]` zero-alloc `crates/control/src/quadruped_dynamics.rs`:

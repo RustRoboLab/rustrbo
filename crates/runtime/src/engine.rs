@@ -541,6 +541,15 @@ impl RuntimeEngine {
                 .as_ref()
                 .map(|p| matches!(p.effective_mode(now), PerceptionMode::AiActive))
                 .unwrap_or(false);
+            let lidar_xy = lidar_scan
+                .as_ref()
+                .map(|s| rustrbo_telemetry::downsample_lidar_xy(ground_pose, s, 72))
+                .unwrap_or_default();
+            let path_xy = self
+                .global_path
+                .iter()
+                .map(|wp| [wp.x as f32, wp.y as f32])
+                .collect();
             tel.publish(TelemetrySnapshot {
                 robot_name: self.config.robot.name.clone(),
                 mode: self.config.robot.mode,
@@ -552,6 +561,8 @@ impl RuntimeEngine {
                 min_obstacle_distance: min_obstacle,
                 perception_active,
                 tick_count: self.ticks,
+                lidar_xy,
+                path_xy,
             });
         }
 

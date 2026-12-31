@@ -1,7 +1,8 @@
-//! Lightweight Axum HTTP/WebSocket telemetry and diagnostics dashboard for **RustRbo**.
+//! Lightweight Axum HTTP/WebSocket telemetry console and operator control API for **RustRbo**.
 //!
-//! Exposes `/health`, `/state`, `/ws`, and an embedded single-page dashboard at `/`
-//! backed by a non-blocking `tokio::sync::watch` fanout channel.
+//! Exposes `/`, `/health`, `/state`, `/ws`, and operator REST commands
+//! (`POST /api/estop`, `/api/reset`, `/api/mode`, `/api/teleop`) backed by a
+//! non-blocking `tokio::sync::watch` fanout and bounded command queue.
 
 #![cfg_attr(
     not(test),
@@ -15,8 +16,9 @@ use thiserror::Error;
 
 pub use dashboard::DASHBOARD_HTML;
 pub use server::{
-    HealthResponse, RunningTelemetryServer, TelemetryPublisher, TelemetrySnapshot, TelemetryState,
-    build_router, spawn_server,
+    CommandAck, HealthLabel, HealthResponse, ModeRequest, OperatorCommand, OperatorCommandReceiver,
+    OperatorMode, RunningTelemetryServer, TelemetryPublisher, TelemetrySnapshot, TelemetryState,
+    TeleopRequest, build_router, downsample_lidar_xy, spawn_server,
 };
 
 /// Errors produced when binding or running the telemetry server.
