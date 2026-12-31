@@ -8,3 +8,5 @@ description = "DiffDrive PID/kinematics and Quadruped 3-DOF IK/gait/stair-climbi
 
 [dependencies]
 rustrbo-core = { workspace = true }
+libm = { workspace = true }
+serde = { workspace = true }

@@ -4,10 +4,22 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 2 (`rustrbo-config` + `rustrbo-safety` + sample TOMLs)
-- **Next Milestone**: Milestone 3 (`rustrbo-control` — DiffDrive & Quadruped IK/Gait/Stairs)
+- **Last Completed**: Milestone 3 (`rustrbo-control` — DiffDrive & Quadruped IK/Gait/Stairs)
+- **Next Milestone**: Milestone 4 (`rustrbo-estimation` — Odometry & EKF)
 
 ## Log
+
+### Milestone 3 — Completed (2026-12-31)
+- Implemented `#![no_std]` zero-alloc `crates/control` (`rustrbo-control`):
+  - `pid.rs`: `PidController` with symmetric integral clamping anti-windup, output saturation, and `SlewRateLimiter`.
+  - `diff_drive.rs`: `DiffDriveKinematics` (forward/inverse kinematics with curvature-preserving proportional desaturation) and `DiffDriveController` (`LocomotionController` + closed-loop PID feedback variant).
+  - `quadruped.rs`: exact analytical 3-DOF `solve_leg_ik` / `solve_leg_fk` for all 4 legs, `QuadrupedController` supporting `Stand`, `Trot` (diagonal pairs), `Crawl` (4-beat), and `StairClimb` (elevated step clearance + body-pitch adaptation), emitting 12 MIT/FOC `JointCommand` frames with gravity feedforward torque estimates.
+- Verification:
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-control --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (31 passed: 9 core, 6 config, 6 safety, 10 control; 0 failed)
+- Next milestone: **Milestone 4** (`rustrbo-estimation`).
 
 ### Milestone 2 — Completed (2026-12-31)
 - Added `thiserror` and `toml` to root workspace dependencies.
