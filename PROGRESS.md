@@ -4,10 +4,22 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 7 (`rustrbo-perception-ai` — Drop-oldest ML/AI worker)
-- **Next Milestone**: Milestone 8 (`rustrbo-hal` — Mock SIL, SocketCAN MIT, UART/RS485)
+- **Last Completed**: Milestone 8 (`rustrbo-hal` — `no_std` Mock SIL, SocketCAN MIT, UART/RS485)
+- **Next Milestone**: Milestone 9 (`rustrbo-telemetry` — Axum HTTP/WS dashboard)
 
 ## Log
+
+### Milestone 8 — Completed (2026-12-31)
+- Implemented `#![no_std]` zero-alloc `crates/hal` (`rustrbo-hal`):
+  - `can_mit.rs`: 8-byte MIT/FOC BLDC CAN frame packing/unpacking (`pack_mit_command`, `unpack_mit_command`, `pack_mit_feedback`, `unpack_mit_feedback`, `MIT_ENABLE_MOTOR`/`DISABLE`/`ZERO`), plus `SocketCanDriver` timeout and reconnect backoff state machine.
+  - `uart.rs`: fixed-capacity `UartFrame` (64-byte payload, XOR checksum, `WheelCommand` encoding) and `UartDriver` timeout/retry/reconnect state machine.
+  - `mock.rs`: `MockHardware` SIL backend implementing `Actuator<Command = ActuatorOutput>` for both `DiffDrive` and `Quadruped` (with `ObstacleRect` 2D LiDAR raycasting, `set_lidar_enabled` dropout injection, `StairProfile` elevation/pitch, and `emergency_stop`).
+- Verification:
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-hal --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (62 passed: 9 core, 6 config, 6 safety, 10 control, 6 estimation, 9 planning, 4 blackbox, 4 perception-ai, 8 hal; 0 failed)
+- Next milestone: **Milestone 9** (`rustrbo-telemetry`).
 
 ### Milestone 7 — Completed (2026-12-31)
 - Implemented `crates/perception-ai` (`rustrbo-perception-ai`):

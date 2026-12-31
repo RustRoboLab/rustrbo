@@ -8,3 +8,5 @@ description = "Hardware abstraction layer: Mock SIL, SocketCAN MIT BLDC frames, 
 
 [dependencies]
 rustrbo-core = { workspace = true }
+libm = { workspace = true }
+serde = { workspace = true }

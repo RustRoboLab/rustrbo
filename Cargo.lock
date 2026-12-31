@@ -124,7 +124,9 @@ dependencies = [
 name = "rustrbo-hal"
 version = "0.1.0"
 dependencies = [
+ "libm",
  "rustrbo-core",
+ "serde",
 ]
 
 [[package]]
