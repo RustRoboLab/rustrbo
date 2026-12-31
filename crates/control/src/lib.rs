@@ -11,9 +11,14 @@
 pub mod diff_drive;
 pub mod pid;
 pub mod quadruped;
+pub mod quadruped_dynamics;
 
 pub use diff_drive::{DiffDriveController, DiffDriveKinematics, DiffDriveParams};
 pub use pid::{PidController, PidParams, SlewRateLimiter};
 pub use quadruped::{
     LegAngles, QuadrupedController, QuadrupedGeometry, TrotGaitParams, solve_leg_fk, solve_leg_ik,
+};
+pub use quadruped_dynamics::{
+    BalanceGains, BodyBalanceController, ContactAdaptationConfig, LegContactAdaptState,
+    StairContactAdapter, zero_impact_horizontal_blend, zero_impact_swing_vz, zero_impact_swing_z,
 };

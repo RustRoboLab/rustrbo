@@ -4,10 +4,23 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 13 (2D Bayesian `OccupancyMapper` & `#![no_std]` `ScanMatcher`)
-- **Next Milestone**: Milestone 14 (Advanced Quadruped Dynamics — zero-impact swing, IMU balance, stair contact adaptation)
+- **Last Completed**: Milestone 14 (`no_std` Advanced Quadruped Dynamics)
+- **Next Milestone**: Milestone 15 (Interactive Telemetry Console & Operator Teleop API)
 
 ## Log
+
+### Milestone 14 — Completed (2026-12-31)
+- Implemented `#![no_std]` zero-alloc `crates/control/src/quadruped_dynamics.rs`:
+  - Raised-cosine zero-impact swing trajectory (`zero_impact_swing_z`, analytical `zero_impact_swing_vz`, cycloid `zero_impact_horizontal_blend`) guaranteeing zero lift-off and touchdown velocity (`z'(0) = z'(1) = 0`).
+  - `BodyBalanceController` (IMU roll/pitch PD attitude stabilization with gyro damping and per-leg clamped height offsets matching `quadruped.rs` sign conventions).
+  - `StairContactAdapter` tracking per-leg early touchdown (raised stair riser latch after swing midpoint) and late contact (controlled downward leg extension until floor contact), with smooth decay back to nominal on flat terrain.
+- Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-control --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (80 passed: 9 core, 6 config, 6 safety, 13 control, 7 estimation, 10 planning, 4 blackbox, 4 perception-ai, 13 hal, 2 telemetry, 2 runtime unit, 4 SIL integration; 0 failed)
+- Next milestone: **Milestone 15** (Interactive Telemetry Console & Operator Teleop API).
 
 ### Milestone 13 — Completed (2026-12-31)
 - Implemented `crates/planning/src/mapper.rs` (`OccupancyMapper`, `MapperConfig`): incremental log-odds Bayesian 2D occupancy grid mapper using integer Bresenham raytracing, marking free corridor cells, occupied hit cells, keeping occluded cells `Unknown`, and exporting compact occupancy bytes (`0=free, 1=occupied, 2=unknown`).
