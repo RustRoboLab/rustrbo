@@ -8,3 +8,7 @@ description = "Async MCAP record/replay blackbox and automatic edge-case tagging
 
 [dependencies]
 rustrbo-core = { workspace = true }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }

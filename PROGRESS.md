@@ -4,10 +4,22 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 5 (`rustrbo-planning` — Occupancy Grid, A*, DWA, Stairs, BT)
-- **Next Milestone**: Milestone 6 (`rustrbo-blackbox` — Async MCAP Record & Replay)
+- **Last Completed**: Milestone 6 (`rustrbo-blackbox` — Async MCAP Record & Replay)
+- **Next Milestone**: Milestone 7 (`rustrbo-perception-ai` — Drop-oldest ML/AI worker)
 
 ## Log
+
+### Milestone 6 — Completed (2026-12-31)
+- Added `tokio` (`1`, async runtime/sync/macros/time/io-util/fs) to workspace dependencies.
+- Implemented `crates/blackbox` (`rustrbo-blackbox`):
+  - `records.rs`: `BlackboxRecord` envelope (`Imu`, `LaserScan`, `WheelOdometry`, `QuadrupedState`, `Pose`, `Command`, `Health`, `Battery`, `Perception`), `EdgeCaseReason`, `EdgeCaseTag`, and `EdgeCasePolicy` (auto-tagging uncertain AI detections and safety safe-stop interventions).
+  - `mcap_wire.rs`: pure-Rust zero-panic MCAP v0 binary writer & reader validating leading/trailing `\x89MCAP0\r\n` magic, lazy `Channel` registration, monotonic per-channel sequence numbers, JSON message payloads, `edge_case` metadata records, and bounds-checked parsing.
+  - `recorder.rs`: async Tokio `BlackboxRecorder` + non-blocking `BlackboxHandle` (`try_record` counting dropped messages when full) + deterministic `BlackboxReplayer` yielding `(record, dt_ns)`.
+- Verification:
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (50 passed: 9 core, 6 config, 6 safety, 10 control, 6 estimation, 9 planning, 4 blackbox; 0 failed)
+- Next milestone: **Milestone 7** (`rustrbo-perception-ai`).
 
 ### Milestone 5 — Completed (2026-12-31)
 - Implemented `crates/planning` (`rustrbo-planning`) covering System 1 & System 2:
