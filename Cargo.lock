@@ -132,6 +132,8 @@ name = "rustrbo-perception-ai"
 version = "0.1.0"
 dependencies = [
  "rustrbo-core",
+ "serde",
+ "tokio",
 ]
 
 [[package]]

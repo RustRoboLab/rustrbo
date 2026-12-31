@@ -4,10 +4,21 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 6 (`rustrbo-blackbox` — Async MCAP Record & Replay)
-- **Next Milestone**: Milestone 7 (`rustrbo-perception-ai` — Drop-oldest ML/AI worker)
+- **Last Completed**: Milestone 7 (`rustrbo-perception-ai` — Drop-oldest ML/AI worker)
+- **Next Milestone**: Milestone 8 (`rustrbo-hal` — Mock SIL, SocketCAN MIT, UART/RS485)
 
 ## Log
+
+### Milestone 7 — Completed (2026-12-31)
+- Implemented `crates/perception-ai` (`rustrbo-perception-ai`):
+  - `pipeline.rs`: zero-copy `ImageFrame` (`Arc<[u8]>`), non-blocking 1-slot `drop_oldest_channel` (`DropOldestSender`/`DropOldestReceiver` counting dropped frames), `PerceptionConfig`, `PerceptionMode::AiActive` / `LidarOnlyFallback`, `PerceptionWorker` + `PerceptionHandle` with confidence filtering, edge-case uncertainty flag, staleness check, and consecutive-error fallback.
+  - `backends.rs`: `MockInferenceEngine` (configurable latency/fault injection) and `OnnxInferenceEngine` / `OnnxEngineConfig` hook behind `--features onnx` (clean compilation without external `libonnxruntime` binaries in CI).
+- Verification:
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-perception-ai --features onnx` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (54 passed: 9 core, 6 config, 6 safety, 10 control, 6 estimation, 9 planning, 4 blackbox, 4 perception-ai; 0 failed)
+- Next milestone: **Milestone 8** (`rustrbo-hal`).
 
 ### Milestone 6 — Completed (2026-12-31)
 - Added `tokio` (`1`, async runtime/sync/macros/time/io-util/fs) to workspace dependencies.

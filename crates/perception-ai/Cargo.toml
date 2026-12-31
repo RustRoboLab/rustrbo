@@ -6,5 +6,12 @@ license.workspace = true
 authors.workspace = true
 description = "Async ML/AI perception pipeline with drop-oldest channel and ONNX Runtime hook"
 
+[features]
+default = []
+# Enable hook for external ONNX Runtime (`ort`) session integration.
+onnx = []
+
 [dependencies]
 rustrbo-core = { workspace = true }
+serde = { workspace = true, features = ["std"] }
+tokio = { workspace = true }
