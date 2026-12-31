@@ -4,10 +4,22 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 4 (`rustrbo-estimation` — Wheel/Legged Odometry & EKF)
-- **Next Milestone**: Milestone 5 (`rustrbo-planning` — Occupancy Grid, A*, DWA, Stairs, BT)
+- **Last Completed**: Milestone 5 (`rustrbo-planning` — Occupancy Grid, A*, DWA, Stairs, BT)
+- **Next Milestone**: Milestone 6 (`rustrbo-blackbox` — Async MCAP Record & Replay)
 
 ## Log
+
+### Milestone 5 — Completed (2026-12-31)
+- Implemented `crates/planning` (`rustrbo-planning`) covering System 1 & System 2:
+  - `grid.rs`: `OccupancyGrid` with world↔grid transforms, elevation layer, `StepFeasibilityConfig` / `TerrainTransition` (quadruped climbable stairs vs wheeled blocked), exact cell-surface `nearest_obstacle_distance`, and exact cell-surface `inflated` map builder.
+  - `astar.rs`: 8-connected `AStarPlanner` with octile heuristic, diagonal corner-cut prevention, and stair-step cost/feasibility filtering.
+  - `dwa.rs`: `DwaPlanner` with acceleration-bounded dynamic window, cell occupancy + surface clearance collision rejection, saturating clearance score, and combined heading + goal-progress scoring. Verified with closed-loop A* + DWA obstacle avoidance.
+  - `behavior_tree.rs`: System 2 Behavior Tree skeleton (`NodeStatus`, `BehaviorNode`, `Sequence`, `Selector`, `Condition`, `Action`, `MissionContext`, `build_default_mission_tree`).
+- Verification:
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (46 passed: 9 core, 6 config, 6 safety, 10 control, 6 estimation, 9 planning; 0 failed)
+- Next milestone: **Milestone 6** (`rustrbo-blackbox`).
 
 ### Milestone 4 — Completed (2026-12-31)
 - Implemented `#![no_std]` zero-alloc `crates/estimation` (`rustrbo-estimation`):

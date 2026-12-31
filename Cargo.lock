@@ -122,7 +122,9 @@ dependencies = [
 name = "rustrbo-planning"
 version = "0.1.0"
 dependencies = [
+ "libm",
  "rustrbo-core",
+ "serde",
 ]
 
 [[package]]

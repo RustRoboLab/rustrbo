@@ -8,3 +8,5 @@ description = "Occupancy grid, A*, DWA, stair-step feasibility, and Behavior Tre
 
 [dependencies]
 rustrbo-core = { workspace = true }
+libm = { workspace = true }
+serde = { workspace = true, features = ["std"] }

@@ -1,11 +1,23 @@
 //! Global/local path planning, stair-step feasibility, and Behavior Trees for **RustRbo**.
 //!
-//! Planned implementation: **Milestone 5** (2D Occupancy Grid, A*, DWA, elevation/stair
-//! step check, System 2 Behavior Tree skeleton).
+//! Covers System 1 (`OccupancyGrid`, `AStarPlanner`, `DwaPlanner`) and System 2
+//! (`BehaviorNode`, `Sequence`, `Selector`, `Condition`, `Action`).
 
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
-pub use rustrbo_core as core;
+pub mod astar;
+pub mod behavior_tree;
+pub mod dwa;
+pub mod grid;
+
+pub use astar::{AStarPlanner, PlanningError};
+pub use behavior_tree::{
+    Action, BehaviorNode, Condition, MissionContext, NodeStatus, Selector, Sequence,
+};
+pub use dwa::{DwaConfig, DwaPlanner};
+pub use grid::{
+    CellState, GridCoord, OccupancyGrid, StepFeasibilityConfig, TerrainTransition,
+};
