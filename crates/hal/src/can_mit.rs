@@ -76,7 +76,12 @@ pub fn pack_mit_command(can_id: u16, cmd: &JointCommand, limits: &MitCanLimits) 
     let v_int = float_to_uint(cmd.target_velocity.as_f64(), limits.v_min, limits.v_max, 12);
     let kp_int = float_to_uint(f64::from(cmd.kp), limits.kp_min, limits.kp_max, 12);
     let kd_int = float_to_uint(f64::from(cmd.kd), limits.kd_min, limits.kd_max, 12);
-    let t_int = float_to_uint(cmd.feedforward_torque.as_f64(), limits.t_min, limits.t_max, 12);
+    let t_int = float_to_uint(
+        cmd.feedforward_torque.as_f64(),
+        limits.t_min,
+        limits.t_max,
+        12,
+    );
 
     let data = [
         (p_int >> 8) as u8,
@@ -103,7 +108,12 @@ pub fn unpack_mit_command(frame: &MitCanFrame, id: JointId, limits: &MitCanLimit
     JointCommand {
         id,
         target_position: Radians::new(uint_to_float(p_int, limits.p_min, limits.p_max, 16)),
-        target_velocity: RadiansPerSecond::new(uint_to_float(v_int, limits.v_min, limits.v_max, 12)),
+        target_velocity: RadiansPerSecond::new(uint_to_float(
+            v_int,
+            limits.v_min,
+            limits.v_max,
+            12,
+        )),
         feedforward_torque: NewtonMeters::new(uint_to_float(t_int, limits.t_min, limits.t_max, 12)),
         kp: uint_to_float(kp_int, limits.kp_min, limits.kp_max, 12) as f32,
         kd: uint_to_float(kd_int, limits.kd_min, limits.kd_max, 12) as f32,
@@ -132,7 +142,10 @@ pub fn pack_mit_feedback(can_id: u16, state: &JointState, limits: &MitCanLimits)
 }
 
 /// Unpacks an MIT CAN feedback reply into a `JointState`.
-pub fn unpack_mit_feedback(frame: &MitCanFrame, limits: &MitCanLimits) -> Result<JointState, CoreError> {
+pub fn unpack_mit_feedback(
+    frame: &MitCanFrame,
+    limits: &MitCanLimits,
+) -> Result<JointState, CoreError> {
     let d = &frame.data;
     let id = JointId::from_motor_index(d[0]).ok_or(CoreError::OutOfRange)?;
     let p_int = (u16::from(d[1]) << 8) | u16::from(d[2]);
@@ -270,10 +283,7 @@ impl SocketCanDriver {
     }
 
     /// Prepares an encoded MIT command frame if the link is ready.
-    pub fn encode_command(
-        &mut self,
-        cmd: &JointCommand,
-    ) -> Result<MitCanFrame, CoreError> {
+    pub fn encode_command(&mut self, cmd: &JointCommand) -> Result<MitCanFrame, CoreError> {
         if self.state != CanLinkState::Ready {
             return Err(CoreError::NotReady);
         }
@@ -333,7 +343,10 @@ mod tests {
             can_id: 99,
             data: [99, 0, 0, 0, 0, 0, 0, 0],
         };
-        assert_eq!(unpack_mit_feedback(&bad, &limits), Err(CoreError::OutOfRange));
+        assert_eq!(
+            unpack_mit_feedback(&bad, &limits),
+            Err(CoreError::OutOfRange)
+        );
     }
 
     #[test]
@@ -348,7 +361,10 @@ mod tests {
         assert!(drv.encode_command(&JointCommand::zero_torque(id)).is_ok());
 
         // Timeout beyond 50ms transitions to Faulted.
-        assert_eq!(drv.poll(TimestampNs::from_millis(100)), CanLinkState::Faulted);
+        assert_eq!(
+            drv.poll(TimestampNs::from_millis(100)),
+            CanLinkState::Faulted
+        );
         // Backoff elapsed (>= 250ms) transitions to Connecting.
         assert_eq!(
             drv.poll(TimestampNs::from_millis(360)),

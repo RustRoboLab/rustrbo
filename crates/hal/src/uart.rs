@@ -144,7 +144,11 @@ impl UartDriver {
         self.retries = 0;
     }
 
-    pub fn on_frame_received(&mut self, frame: &UartFrame, now: TimestampNs) -> Result<(), CoreError> {
+    pub fn on_frame_received(
+        &mut self,
+        frame: &UartFrame,
+        now: TimestampNs,
+    ) -> Result<(), CoreError> {
         if !frame.verify_checksum() {
             return Err(CoreError::InvalidInput);
         }
@@ -237,7 +241,10 @@ mod tests {
             UartLinkState::Connecting
         );
         let ok_frame = UartFrame::new(1, &[42]).expect("frame");
-        assert!(drv.on_frame_received(&ok_frame, TimestampNs::from_millis(360)).is_ok());
+        assert!(
+            drv.on_frame_received(&ok_frame, TimestampNs::from_millis(360))
+                .is_ok()
+        );
         assert_eq!(drv.state(), UartLinkState::Connected);
         assert_eq!(drv.retries(), 0);
     }

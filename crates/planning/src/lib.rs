@@ -18,6 +18,4 @@ pub use behavior_tree::{
     Action, BehaviorNode, Condition, MissionContext, NodeStatus, Selector, Sequence,
 };
 pub use dwa::{DwaConfig, DwaPlanner};
-pub use grid::{
-    CellState, GridCoord, OccupancyGrid, StepFeasibilityConfig, TerrainTransition,
-};
+pub use grid::{CellState, GridCoord, OccupancyGrid, StepFeasibilityConfig, TerrainTransition};

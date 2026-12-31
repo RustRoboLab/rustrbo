@@ -74,7 +74,10 @@ impl BlackboxRecord {
 /// Reason a segment was flagged for offline replay or ML active learning.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum EdgeCaseReason {
-    LowAiConfidence { low: f32, high: f32 },
+    LowAiConfidence {
+        low: f32,
+        high: f32,
+    },
     SafetyIntervention {
         state: SafetyState,
         fault: Option<FaultKind>,

@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+repository.workspace = true
 description = "Safety supervisor FSM, sensor watchdogs, and invariant enforcement for RustRbo"
 
 [dependencies]

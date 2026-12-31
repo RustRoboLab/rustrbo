@@ -320,9 +320,8 @@ mod tests {
             let odom_v = v_true + 0.03 * libm::sin(0.37 * phase);
             let odom_w = omega_true + 0.14 + 0.04 * libm::cos(0.53 * phase);
 
-            let imu_yaw = normalize_angle(Radians::new(
-                true_theta + 0.008 * libm::sin(0.71 * phase),
-            ));
+            let imu_yaw =
+                normalize_angle(Radians::new(true_theta + 0.008 * libm::sin(0.71 * phase)));
             let imu_w = omega_true + 0.01 * libm::cos(0.41 * phase);
 
             // Ground truth update.
@@ -356,7 +355,9 @@ mod tests {
         let odom_pos_err = libm::hypot(odom_x - true_x, odom_y - true_y);
         let ekf_pos_err = libm::hypot(ekf_pose.x.as_f64() - true_x, ekf_pose.y.as_f64() - true_y);
 
-        let odom_yaw_err = normalize_angle(Radians::new(odom_theta - true_theta)).as_f64().abs();
+        let odom_yaw_err = normalize_angle(Radians::new(odom_theta - true_theta))
+            .as_f64()
+            .abs();
         let ekf_yaw_err = normalize_angle(Radians::new(ekf_pose.theta.as_f64() - true_theta))
             .as_f64()
             .abs();
@@ -376,7 +377,11 @@ mod tests {
         let mut ekf = PlanarEkf::new(EkfConfig::default());
         ekf.reset(Pose3D::new(
             Vec3::new(0.0, 0.0, 0.0),
-            OrientationRpy::new(Radians::new(0.0), Radians::new(0.0), Radians::new(PI - 0.05)),
+            OrientationRpy::new(
+                Radians::new(0.0),
+                Radians::new(0.0),
+                Radians::new(PI - 0.05),
+            ),
         ));
         ekf.update_imu(&ImuSample {
             timestamp: TimestampNs::from_millis(20),
@@ -389,7 +394,10 @@ mod tests {
             ),
         });
         let yaw = ekf.pose2d().theta.as_f64();
-        assert!(yaw.abs() > PI - 0.15, "yaw jumped across +/-pi boundary: {yaw}");
+        assert!(
+            yaw.abs() > PI - 0.15,
+            "yaw jumped across +/-pi boundary: {yaw}"
+        );
     }
 
     #[test]
@@ -409,12 +417,20 @@ mod tests {
                 timestamp: TimestampNs::from_millis(50),
                 accel: Vec3::new(0.0, 0.0, 9.81),
                 gyro: Vec3::new(0.0, 0.0, 0.2),
-                orientation: OrientationRpy::new(Radians::new(0.0), Radians::new(0.0), Radians::new(0.1)),
+                orientation: OrientationRpy::new(
+                    Radians::new(0.0),
+                    Radians::new(0.0),
+                    Radians::new(0.1),
+                ),
             });
         }
         let p = ekf.covariance();
         for i in 0..STATE_DIM {
-            assert!(p[i][i].is_finite() && p[i][i] > 0.0, "bad diag p[{i}][{i}]={}", p[i][i]);
+            assert!(
+                p[i][i].is_finite() && p[i][i] > 0.0,
+                "bad diag p[{i}][{i}]={}",
+                p[i][i]
+            );
             for j in 0..STATE_DIM {
                 assert!(p[i][j].is_finite());
                 assert!((p[i][j] - p[j][i]).abs() < 1e-12);

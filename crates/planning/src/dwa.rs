@@ -136,7 +136,8 @@ impl DwaPlanner {
                 }
 
                 let target_angle = libm::atan2(goal.y - y, goal.x - x);
-                let heading_err = libm::fabs(normalize_angle(Radians::new(target_angle - theta)).as_f64());
+                let heading_err =
+                    libm::fabs(normalize_angle(Radians::new(target_angle - theta)).as_f64());
                 let heading_score = (core::f64::consts::PI - heading_err) / core::f64::consts::PI;
                 let end_dist = Vec2::new(x, y).distance_to(goal);
                 let progress_norm =
@@ -237,13 +238,19 @@ mod tests {
             .expect("global A* path");
 
         let dt = 0.1_f64;
-        let mut pose = Pose2D::new(Meters::new(start.x), Meters::new(start.y), Radians::new(0.0));
+        let mut pose = Pose2D::new(
+            Meters::new(start.x),
+            Meters::new(start.y),
+            Radians::new(0.0),
+        );
         let mut twist = Twist::ZERO;
         let mut wp_idx = 0usize;
 
         for _ in 0..150 {
             let pos = Vec2::new(pose.x.as_f64(), pose.y.as_f64());
-            let clearance = grid.nearest_obstacle_distance(pos, Meters::new(2.0)).as_f64();
+            let clearance = grid
+                .nearest_obstacle_distance(pos, Meters::new(2.0))
+                .as_f64();
             assert!(
                 clearance > cfg.robot_radius.as_f64() * 0.5,
                 "collision risk at {pos:?}: clearance={clearance}"

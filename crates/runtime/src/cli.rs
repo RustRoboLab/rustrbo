@@ -61,23 +61,23 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<CliArgs, Run
                 parsed.config_path = PathBuf::from(val);
             }
             "--sim-steps" => {
-                let val = iter
-                    .next()
-                    .ok_or_else(|| RuntimeError::Cli("--sim-steps requires a number".to_string()))?;
+                let val = iter.next().ok_or_else(|| {
+                    RuntimeError::Cli("--sim-steps requires a number".to_string())
+                })?;
                 parsed.sim_steps = val.parse::<u64>().map_err(|_| {
                     RuntimeError::Cli(format!("invalid --sim-steps value: '{val}'"))
                 })?;
             }
             "--record" => {
-                let val = iter
-                    .next()
-                    .ok_or_else(|| RuntimeError::Cli("--record requires a file path".to_string()))?;
+                let val = iter.next().ok_or_else(|| {
+                    RuntimeError::Cli("--record requires a file path".to_string())
+                })?;
                 parsed.record_path = Some(PathBuf::from(val));
             }
             "--replay" => {
-                let val = iter
-                    .next()
-                    .ok_or_else(|| RuntimeError::Cli("--replay requires a file path".to_string()))?;
+                let val = iter.next().ok_or_else(|| {
+                    RuntimeError::Cli("--replay requires a file path".to_string())
+                })?;
                 parsed.replay_path = Some(PathBuf::from(val));
             }
             "--telemetry" => {

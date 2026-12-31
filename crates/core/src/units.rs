@@ -108,7 +108,9 @@ define_f64_unit!(
 );
 
 /// Monotonic timestamp in nanoseconds (ns).
-#[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+#[derive(
+    Copy, Clone, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize,
+)]
 #[serde(transparent)]
 pub struct TimestampNs(pub u64);
 

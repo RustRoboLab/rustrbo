@@ -2,9 +2,7 @@
 //! and 12-DOF BLDC CAN `Quadruped` (walking & stair-climbing) robots.
 
 use crate::geometry::Twist;
-use crate::units::{
-    Meters, MetersPerSecond, NewtonMeters, Radians, RadiansPerSecond, TimestampNs,
-};
+use crate::units::{Meters, MetersPerSecond, NewtonMeters, Radians, RadiansPerSecond, TimestampNs};
 use serde::{Deserialize, Serialize};
 
 pub const NUM_LEGS: usize = 4;

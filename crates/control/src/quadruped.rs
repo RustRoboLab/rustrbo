@@ -5,13 +5,11 @@ use core::f64::consts::PI;
 
 use rustrbo_core::geometry::Vec3;
 use rustrbo_core::locomotion::{
-    ActuatorOutput, GaitType, JointCommand, JointId, JointRole, LegId, LocomotionCommand,
-    NUM_LEGS, QuadrupedCommand,
+    ActuatorOutput, GaitType, JointCommand, JointId, JointRole, LegId, LocomotionCommand, NUM_LEGS,
+    QuadrupedCommand,
 };
 use rustrbo_core::traits::{CoreError, LocomotionController};
-use rustrbo_core::units::{
-    Meters, NewtonMeters, Radians, RadiansPerSecond, Seconds,
-};
+use rustrbo_core::units::{Meters, NewtonMeters, Radians, RadiansPerSecond, Seconds};
 use serde::{Deserialize, Serialize};
 
 /// Geometric and actuator limits for a 12-DOF quadruped robot.
@@ -242,7 +240,12 @@ impl LocomotionController for QuadrupedController {
     ) -> Result<ActuatorOutput, CoreError> {
         let dt_s = dt.as_f64();
         let period = self.gait_params.cycle_period.as_f64();
-        if !dt_s.is_finite() || dt_s <= 0.0 || !period.is_finite() || period <= 0.0 || !cmd.twist.is_finite() {
+        if !dt_s.is_finite()
+            || dt_s <= 0.0
+            || !period.is_finite()
+            || period <= 0.0
+            || !cmd.twist.is_finite()
+        {
             return Err(CoreError::InvalidInput);
         }
 
@@ -276,7 +279,9 @@ impl LocomotionController for QuadrupedController {
         let stance_fraction = match cmd.gait {
             GaitType::Stand => 1.0,
             GaitType::Crawl => 0.75,
-            GaitType::Trot | GaitType::StairClimb => self.gait_params.stance_fraction.clamp(0.25, 0.90),
+            GaitType::Trot | GaitType::StairClimb => {
+                self.gait_params.stance_fraction.clamp(0.25, 0.90)
+            }
         };
 
         let half_body_len = 0.5 * self.geom.body_length.as_f64();
@@ -291,8 +296,8 @@ impl LocomotionController for QuadrupedController {
             GaitType::Crawl => 3.0,
             GaitType::Trot | GaitType::StairClimb => 2.0,
         };
-        let leg_gravity_torque = (self.geom.mass_kg * 9.81 / stance_count_est)
-            * (0.5 * self.geom.calf_length.as_f64());
+        let leg_gravity_torque =
+            (self.geom.mass_kg * 9.81 / stance_count_est) * (0.5 * self.geom.calf_length.as_f64());
         let max_tau = libm::fabs(self.geom.max_joint_torque.as_f64());
 
         let mut quad_cmd = QuadrupedCommand::zero_torque(cmd.timestamp);
@@ -357,7 +362,11 @@ impl LocomotionController for QuadrupedController {
             let base_idx = leg_idx * 3;
             let pairs = [
                 (JointRole::HipAbduction, angles.hip, NewtonMeters::new(0.0)),
-                (JointRole::Thigh, angles.thigh, NewtonMeters::new(ff_tau.as_f64() * 0.5)),
+                (
+                    JointRole::Thigh,
+                    angles.thigh,
+                    NewtonMeters::new(ff_tau.as_f64() * 0.5),
+                ),
                 (JointRole::Calf, angles.calf, ff_tau),
             ];
             for (offset_idx, (role, angle, tau)) in pairs.into_iter().enumerate() {
@@ -495,7 +504,9 @@ mod tests {
         let mut front_stance_z = 0.0_f64;
         let mut rear_stance_z = 0.0_f64;
         for step in 0..50 {
-            let out = ctrl.compute(&stair_cmd, Seconds::new(0.01)).expect("stair tick");
+            let out = ctrl
+                .compute(&stair_cmd, Seconds::new(0.01))
+                .expect("stair tick");
             let ActuatorOutput::Quadruped(q) = out else {
                 panic!("expected quadruped command");
             };

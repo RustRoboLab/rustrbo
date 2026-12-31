@@ -20,12 +20,10 @@ pub mod traits;
 pub mod units;
 
 pub mod prelude {
-    pub use crate::geometry::{
-        OrientationRpy, Pose2D, Pose3D, Twist, Vec2, Vec3, normalize_angle,
-    };
+    pub use crate::geometry::{OrientationRpy, Pose2D, Pose3D, Twist, Vec2, Vec3, normalize_angle};
     pub use crate::locomotion::{
-        ActuatorOutput, FootContact, GaitType, JointCommand, JointId, JointRole, JointState,
-        LegId, LocomotionCommand, LocomotionMode, NUM_LEGS, NUM_QUADRUPED_JOINTS, QuadrupedCommand,
+        ActuatorOutput, FootContact, GaitType, JointCommand, JointId, JointRole, JointState, LegId,
+        LocomotionCommand, LocomotionMode, NUM_LEGS, NUM_QUADRUPED_JOINTS, QuadrupedCommand,
         QuadrupedState, WheelCommand, WheelOdometry,
     };
     pub use crate::safety::{FaultKind, HealthStatus, SafetyState};

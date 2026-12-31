@@ -167,10 +167,9 @@ pub struct MockHardware {
 
 impl MockHardware {
     pub fn new(config: MockHardwareConfig) -> Self {
-        let mut joints = [JointState::zeroed(JointId::new(
-            LegId::FrontLeft,
-            JointRole::HipAbduction,
-        )); NUM_QUADRUPED_JOINTS];
+        let mut joints =
+            [JointState::zeroed(JointId::new(LegId::FrontLeft, JointRole::HipAbduction));
+                NUM_QUADRUPED_JOINTS];
         for (i, slot) in joints.iter_mut().enumerate() {
             if let Some(id) = JointId::from_motor_index(i as u8) {
                 *slot = JointState::zeroed(id);
@@ -332,8 +331,7 @@ impl MockHardware {
                 }
                 if let Some(stairs) = self.stairs {
                     let ground_z = stairs.elevation_at(self.pose.position.x);
-                    self.pose.position.z =
-                        ground_z + self.config.nominal_body_height.as_f64();
+                    self.pose.position.z = ground_z + self.config.nominal_body_height.as_f64();
                     if self.pose.position.x >= stairs.start_x
                         && self.pose.position.x
                             <= stairs.start_x + (stairs.num_steps as f64) * stairs.tread_depth
@@ -406,10 +404,7 @@ impl MockHardware {
         let ox = self.pose.position.x;
         let oy = self.pose.position.y;
         let yaw = self.pose.orientation.yaw.as_f64();
-        let active_obstacles = self
-            .obstacles
-            .get(..self.obstacle_count)
-            .unwrap_or(&[]);
+        let active_obstacles = self.obstacles.get(..self.obstacle_count).unwrap_or(&[]);
 
         for i in 0..rays {
             let world_angle = yaw + angle_min + angle_inc * (i as f64);
@@ -535,7 +530,8 @@ mod tests {
 
         let mut qcmd = QuadrupedCommand::zero_torque(TimestampNs::from_millis(10));
         qcmd.joints[1].target_position = Radians::new(0.5);
-        hw.apply(&ActuatorOutput::Quadruped(qcmd)).expect("apply quad");
+        hw.apply(&ActuatorOutput::Quadruped(qcmd))
+            .expect("apply quad");
         hw.step(Seconds::new(0.05), TimestampNs::from_millis(50));
         assert!(hw.read_quadruped_state().joints[1].position.as_f64() > 0.1);
     }

@@ -4,10 +4,23 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 10 (`rustrbo-runtime` single binary + headless SIL integration tests)
-- **Next Milestone**: Milestone 11 (Polish, Hardware BOM, GitHub Actions CI, `cargo fmt --check`)
+- **Last Completed**: Milestone 11 (Polish, Hardware BOM, GitHub Actions CI, `cargo fmt`) — **ALL 11 MILESTONES COMPLETE**
+- **Next Milestone**: None — ready to push to `origin/main` and begin hardware bring-up!
 
 ## Log
+
+### Milestone 11 — Completed (2026-12-31)
+- Added `repository.workspace = true` to all 11 member `Cargo.toml` manifests (eliminating all Cargo workspace warnings).
+- Added `.github/workflows/ci.yml` automating `cargo fmt --check`, `no_std` verification for all 5 System 0 crates (`core`, `safety`, `control`, `estimation`, `hal`), `--features onnx` check, `clippy -D warnings`, and `cargo test --workspace`.
+- Finalized `README.md` with Mermaid architecture diagram, full crate matrix, CLI quickstart commands, and Hardware BOM tables for both the wheeled DiffDrive MVP (~500–900 PLN) and the 12-DOF BLDC CAN stair-climbing quadruped (~6,000–12,000 PLN DIY / EDU).
+- Ran `cargo fmt --all` and verified clean formatting across the entire workspace.
+- Final Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-{core,safety,control,estimation,hal} --no-default-features` — PASS (all 5 `no_std` crates)
+  - `cargo check -p rustrbo-perception-ai --features onnx` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (70 passed, 0 failed)
+- Recurring 30-minute milestone cron stopped upon completion of all 11 milestones.
 
 ### Milestone 10 — Completed (2026-12-31)
 - Implemented `crates/runtime` (`rustrbo-runtime` lib + `rustrbo` binary):

@@ -211,9 +211,9 @@ pub fn read_mcap_bytes(bytes: &[u8]) -> Result<McapContents, BlackboxError> {
                         "MESSAGE record shorter than 22-byte header".to_string(),
                     ));
                 }
-                let payload = body
-                    .get(22..)
-                    .ok_or_else(|| BlackboxError::CorruptMcap("missing MESSAGE payload".to_string()))?;
+                let payload = body.get(22..).ok_or_else(|| {
+                    BlackboxError::CorruptMcap("missing MESSAGE payload".to_string())
+                })?;
                 let record: BlackboxRecord = serde_json::from_slice(payload).map_err(|e| {
                     BlackboxError::CorruptMcap(format!("invalid MESSAGE JSON payload: {e}"))
                 })?;
@@ -236,10 +236,14 @@ pub fn read_mcap_bytes(bytes: &[u8]) -> Result<McapContents, BlackboxError> {
     }
 
     if !saw_header {
-        return Err(BlackboxError::CorruptMcap("missing Header record".to_string()));
+        return Err(BlackboxError::CorruptMcap(
+            "missing Header record".to_string(),
+        ));
     }
     if !saw_footer {
-        return Err(BlackboxError::CorruptMcap("missing Footer record".to_string()));
+        return Err(BlackboxError::CorruptMcap(
+            "missing Footer record".to_string(),
+        ));
     }
 
     Ok(contents)

@@ -57,7 +57,10 @@ async fn main() -> ExitCode {
     let config = match RobotConfig::from_file(&args.config_path) {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("failed to load config '{}': {e}", args.config_path.display());
+            eprintln!(
+                "failed to load config '{}': {e}",
+                args.config_path.display()
+            );
             return ExitCode::FAILURE;
         }
     };

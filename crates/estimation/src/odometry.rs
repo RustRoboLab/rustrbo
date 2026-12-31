@@ -1,9 +1,7 @@
 //! Wheel encoder odometry and quadruped contact-based legged odometry.
 
 use rustrbo_core::geometry::{OrientationRpy, Pose2D, Pose3D, Twist, Vec3, normalize_angle};
-use rustrbo_core::locomotion::{
-    LegId, NUM_LEGS, QuadrupedState, WheelOdometry,
-};
+use rustrbo_core::locomotion::{LegId, NUM_LEGS, QuadrupedState, WheelOdometry};
 use rustrbo_core::traits::CoreError;
 use rustrbo_core::units::{Meters, MetersPerSecond, Radians, RadiansPerSecond, TimestampNs};
 use serde::{Deserialize, Serialize};
@@ -235,11 +233,7 @@ impl LeggedOdometryIntegrator {
             let z_hip = l1 * libm::sin(q0) - h * libm::cos(q0);
 
             if let Some(slot) = feet.get_mut(leg_idx) {
-                *slot = Vec3::new(
-                    x_hip + lon * half_len,
-                    y_hip + side * half_wid,
-                    z_hip,
-                );
+                *slot = Vec3::new(x_hip + lon * half_len, y_hip + side * half_wid, z_hip);
             }
         }
         Ok(feet)
@@ -255,7 +249,11 @@ impl LeggedOdometryIntegrator {
         let mut curr_contacts = [false; NUM_LEGS];
         for leg in LegId::ALL {
             let idx = leg.index();
-            let in_contact = state.contacts.get(idx).map(|c| c.in_contact).unwrap_or(false);
+            let in_contact = state
+                .contacts
+                .get(idx)
+                .map(|c| c.in_contact)
+                .unwrap_or(false);
             if let Some(slot) = curr_contacts.get_mut(idx) {
                 *slot = in_contact;
             }
@@ -284,8 +282,7 @@ impl LeggedOdometryIntegrator {
             let idx = leg.index();
             let now_c = curr_contacts.get(idx).copied().unwrap_or(false);
             let prev_c = self.prev_contacts.get(idx).copied().unwrap_or(false);
-            let (Some(curr_f), Some(prev_f)) =
-                (curr_feet.get(idx), self.prev_feet_body.get(idx))
+            let (Some(curr_f), Some(prev_f)) = (curr_feet.get(idx), self.prev_feet_body.get(idx))
             else {
                 continue;
             };
@@ -350,8 +347,9 @@ mod tests {
         calf_fr: f64,
         fr_contact: bool,
     ) -> QuadrupedState {
-        let mut joints = [JointState::zeroed(JointId::new(LegId::FrontLeft, JointRole::HipAbduction));
-            NUM_QUADRUPED_JOINTS];
+        let mut joints =
+            [JointState::zeroed(JointId::new(LegId::FrontLeft, JointRole::HipAbduction));
+                NUM_QUADRUPED_JOINTS];
         for (i, joint) in joints.iter_mut().enumerate() {
             if let Some(id) = JointId::from_motor_index(i as u8) {
                 *joint = JointState::zeroed(id);
@@ -449,7 +447,11 @@ mod tests {
         let end = odom.pose();
         assert!(end.x.as_f64().abs() < 1e-4, "end.x={}", end.x.as_f64());
         assert!(end.y.as_f64().abs() < 1e-4, "end.y={}", end.y.as_f64());
-        assert!(end.theta.as_f64().abs() < 1e-4, "end.theta={}", end.theta.as_f64());
+        assert!(
+            end.theta.as_f64().abs() < 1e-4,
+            "end.theta={}",
+            end.theta.as_f64()
+        );
     }
 
     #[test]
@@ -483,8 +485,16 @@ mod tests {
 
         // Increasing thigh q1 moves foot toward -X in body frame (x = -L2*sin(q1) - L3*sin(q1+q2)),
         // so the robot body must move forward (+X).
-        assert!(pose.position.x > 0.01, "expected forward motion, got {}", pose.position.x);
-        assert!(pose.position.z > 0.25, "expected positive body height, got {}", pose.position.z);
+        assert!(
+            pose.position.x > 0.01,
+            "expected forward motion, got {}",
+            pose.position.x
+        );
+        assert!(
+            pose.position.z > 0.25,
+            "expected positive body height, got {}",
+            pose.position.z
+        );
         assert!(twist.linear_x.as_f64() > 0.1);
 
         // Compare against identical FL motion while FR stays constant — must match exactly.

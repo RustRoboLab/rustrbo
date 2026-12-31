@@ -162,7 +162,10 @@ impl<'de> Visitor<'de> for RangesArrayVisitor {
     type Value = ([f32; MAX_LASER_RAYS], u16);
 
     fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(formatter, "a sequence of at most {MAX_LASER_RAYS} f32 ranges")
+        write!(
+            formatter,
+            "a sequence of at most {MAX_LASER_RAYS} f32 ranges"
+        )
     }
 
     fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
@@ -383,7 +386,10 @@ mod tests {
         assert!(scan.push_range(25.0)); // above range_max
 
         assert_eq!(scan.len(), 5);
-        assert_eq!(scan.min_valid_range().map(Meters::as_f64), Some(1.2_f32 as f64));
+        assert_eq!(
+            scan.min_valid_range().map(Meters::as_f64),
+            Some(1.2_f32 as f64)
+        );
         assert_eq!(scan.angle_at(0).map(Radians::as_f64), Some(-1.0));
         assert_eq!(scan.angle_at(5), None);
 

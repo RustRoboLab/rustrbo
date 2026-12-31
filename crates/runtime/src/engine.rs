@@ -17,7 +17,9 @@ use rustrbo_core::geometry::{Pose3D, Twist, Vec2};
 use rustrbo_core::locomotion::{GaitType, LocomotionCommand, LocomotionMode};
 use rustrbo_core::safety::{FaultKind, HealthStatus, SafetyState};
 use rustrbo_core::sensors::{BoundingBox2D, Detection, DetectionClass};
-use rustrbo_core::traits::{Actuator, CoreError, LocomotionController, SafetyCheck, StateEstimator};
+use rustrbo_core::traits::{
+    Actuator, CoreError, LocomotionController, SafetyCheck, StateEstimator,
+};
 use rustrbo_core::units::{
     Meters, MetersPerSecond, MetersPerSecondSq, Radians, RadiansPerSecond, Seconds, TimestampNs,
 };
@@ -264,23 +266,27 @@ impl RuntimeEngine {
         };
 
         let odometry = match config.robot.mode {
-            LocomotionMode::Wheeled => RobotOdometry::Wheeled(WheelOdometryIntegrator::new(track_width)),
+            LocomotionMode::Wheeled => {
+                RobotOdometry::Wheeled(WheelOdometryIntegrator::new(track_width))
+            }
             LocomotionMode::Quadruped => {
-                let q = config.quadruped.unwrap_or_else(|| rustrbo_config::QuadrupedConfig {
-                    hip_length: Meters::new(0.08),
-                    thigh_length: Meters::new(0.21),
-                    calf_length: Meters::new(0.21),
-                    body_length: Meters::new(0.42),
-                    body_width: Meters::new(0.22),
-                    nominal_body_height: Meters::new(0.28),
-                    min_body_height: Meters::new(0.16),
-                    max_body_height: Meters::new(0.36),
-                    max_step_height: Meters::new(0.19),
-                    max_joint_torque: rustrbo_core::units::NewtonMeters::new(24.0),
-                    max_joint_vel: RadiansPerSecond::new(18.0),
-                    default_kp: 35.0,
-                    default_kd: 1.2,
-                });
+                let q = config
+                    .quadruped
+                    .unwrap_or_else(|| rustrbo_config::QuadrupedConfig {
+                        hip_length: Meters::new(0.08),
+                        thigh_length: Meters::new(0.21),
+                        calf_length: Meters::new(0.21),
+                        body_length: Meters::new(0.42),
+                        body_width: Meters::new(0.22),
+                        nominal_body_height: Meters::new(0.28),
+                        min_body_height: Meters::new(0.16),
+                        max_body_height: Meters::new(0.36),
+                        max_step_height: Meters::new(0.19),
+                        max_joint_torque: rustrbo_core::units::NewtonMeters::new(24.0),
+                        max_joint_vel: RadiansPerSecond::new(18.0),
+                        default_kp: 35.0,
+                        default_kd: 1.2,
+                    });
                 RobotOdometry::Quadruped(LeggedOdometryIntegrator::new(LegKinematicsParams {
                     hip_length: q.hip_length,
                     thigh_length: q.thigh_length,
@@ -383,13 +389,7 @@ impl RuntimeEngine {
         if let Some(perc) = &self.perception
             && step_idx.is_multiple_of(5)
         {
-            let _ = perc.submit_frame(ImageFrame::new(
-                step_idx,
-                now,
-                32,
-                32,
-                Arc::from([0u8; 64]),
-            ));
+            let _ = perc.submit_frame(ImageFrame::new(step_idx, now, 32, 32, Arc::from([0u8; 64])));
         }
 
         let imu = self.hardware.read_imu();
@@ -437,7 +437,8 @@ impl RuntimeEngine {
         if clearance < self.min_clearance_m {
             self.min_clearance_m = clearance;
         }
-        if !self.scenario.obstacles.is_empty() && clearance <= self.scenario.robot_radius.as_f64() * 0.5
+        if !self.scenario.obstacles.is_empty()
+            && clearance <= self.scenario.robot_radius.as_f64() * 0.5
         {
             self.collision_detected = true;
         }
@@ -450,8 +451,7 @@ impl RuntimeEngine {
             let _ = self.hardware.emergency_stop();
             LocomotionCommand::stop(now)
         } else {
-            self.mission_ctx.battery_ok =
-                battery.voltage >= self.config.safety.min_battery_voltage;
+            self.mission_ctx.battery_ok = battery.voltage >= self.config.safety.min_battery_voltage;
             self.mission_ctx.stairs_ahead = self.scenario.stairs.is_some();
             let _ = self.mission_tree.tick(&mut self.mission_ctx);
 

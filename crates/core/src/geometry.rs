@@ -177,7 +177,10 @@ mod tests {
         assert!((a.distance_to(b) - 5.0).abs() < 1e-9);
         let v3 = Vec3::new(1.0, 2.0, 2.0);
         assert!((v3.norm() - 3.0).abs() < 1e-9);
-        let p3 = Pose3D::new(v3, OrientationRpy::new(Radians(0.1), Radians(0.2), Radians(0.5)));
+        let p3 = Pose3D::new(
+            v3,
+            OrientationRpy::new(Radians(0.1), Radians(0.2), Radians(0.5)),
+        );
         let p2 = p3.to_pose2d();
         assert_eq!(p2.x.as_f64(), 1.0);
         assert_eq!(p2.y.as_f64(), 2.0);

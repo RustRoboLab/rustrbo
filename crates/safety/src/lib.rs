@@ -235,7 +235,10 @@ impl SafetySupervisor {
     }
 
     /// Validates that a command has finite velocities and clamps them to configured limits.
-    pub fn validate_command(&self, cmd: &LocomotionCommand) -> Result<LocomotionCommand, FaultKind> {
+    pub fn validate_command(
+        &self,
+        cmd: &LocomotionCommand,
+    ) -> Result<LocomotionCommand, FaultKind> {
         if !cmd.twist.is_finite() {
             return Err(FaultKind::InvalidCommand);
         }
@@ -252,7 +255,10 @@ impl SafetySupervisor {
         }
 
         let mut safe = *cmd;
-        safe.twist.linear_x = safe.twist.linear_x.clamp_abs(self.thresholds.max_linear_vel);
+        safe.twist.linear_x = safe
+            .twist
+            .linear_x
+            .clamp_abs(self.thresholds.max_linear_vel);
         safe.twist.linear_y = safe
             .twist
             .linear_y
@@ -483,10 +489,17 @@ mod tests {
         // Tilt fault
         sup.feed_imu(&ImuSample {
             timestamp: t0,
-            orientation: OrientationRpy::new(Radians::new(0.9), Radians::new(0.0), Radians::new(0.0)),
+            orientation: OrientationRpy::new(
+                Radians::new(0.9),
+                Radians::new(0.0),
+                Radians::new(0.0),
+            ),
             ..ImuSample::default()
         });
-        assert_eq!(sup.evaluate(t0).active_fault, Some(FaultKind::ExcessiveTilt));
+        assert_eq!(
+            sup.evaluate(t0).active_fault,
+            Some(FaultKind::ExcessiveTilt)
+        );
         assert_eq!(
             sup.transition(SafetyEvent::ClearFault, t0),
             Err(SafetyError::FaultActive(FaultKind::ExcessiveTilt))
@@ -522,8 +535,7 @@ mod tests {
 
         // Recover and test imminent collision -> EmergencyStop
         feed_healthy(&mut sup, t0);
-        sup.transition(SafetyEvent::ClearFault, t0)
-            .expect("clear");
+        sup.transition(SafetyEvent::ClearFault, t0).expect("clear");
         sup.transition(SafetyEvent::RequestAutonomous, t0)
             .expect("auto");
         let mut close_scan = LaserScan::new(
@@ -576,7 +588,10 @@ mod tests {
             ),
             ..LocomotionCommand::default()
         };
-        assert_eq!(sup.validate_command(&nan_cmd), Err(FaultKind::InvalidCommand));
+        assert_eq!(
+            sup.validate_command(&nan_cmd),
+            Err(FaultKind::InvalidCommand)
+        );
         assert_eq!(sup.filter_command(&nan_cmd).twist, Twist::ZERO);
     }
 

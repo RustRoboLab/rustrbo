@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: Format, no_std, Clippy & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry & build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Verify no_std System 0 crates
+        run: |
+          cargo check -p rustrbo-core --no-default-features
+          cargo check -p rustrbo-safety --no-default-features
+          cargo check -p rustrbo-control --no-default-features
+          cargo check -p rustrbo-estimation --no-default-features
+          cargo check -p rustrbo-hal --no-default-features
+
+      - name: Check optional ONNX feature hook
+        run: cargo check -p rustrbo-perception-ai --features onnx
+
+      - name: Clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Workspace unit & SIL integration tests
+        run: cargo test --workspace

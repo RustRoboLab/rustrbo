@@ -64,7 +64,9 @@ impl AStarPlanner {
         goal: Vec2,
         step_cfg: Option<&StepFeasibilityConfig>,
     ) -> Result<Vec<Vec2>, PlanningError> {
-        let start_c = grid.world_to_grid(start).ok_or(PlanningError::OutOfBounds)?;
+        let start_c = grid
+            .world_to_grid(start)
+            .ok_or(PlanningError::OutOfBounds)?;
         let goal_c = grid.world_to_grid(goal).ok_or(PlanningError::OutOfBounds)?;
 
         if grid.is_occupied(start_c) {

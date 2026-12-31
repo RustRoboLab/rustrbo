@@ -4,9 +4,7 @@ use crate::pid::{PidController, PidParams, SlewRateLimiter};
 use rustrbo_core::geometry::Twist;
 use rustrbo_core::locomotion::{ActuatorOutput, LocomotionCommand, WheelCommand};
 use rustrbo_core::traits::{CoreError, LocomotionController};
-use rustrbo_core::units::{
-    Meters, MetersPerSecond, MetersPerSecondSq, RadiansPerSecond, Seconds,
-};
+use rustrbo_core::units::{Meters, MetersPerSecond, MetersPerSecondSq, RadiansPerSecond, Seconds};
 use serde::{Deserialize, Serialize};
 
 /// Geometric and dynamic parameters for a differential-drive robot.
@@ -68,7 +66,11 @@ impl DiffDriveKinematics {
     }
 
     /// Maps wheel linear velocities into body-frame `Twist`.
-    pub fn forward(&self, left: MetersPerSecond, right: MetersPerSecond) -> Result<Twist, CoreError> {
+    pub fn forward(
+        &self,
+        left: MetersPerSecond,
+        right: MetersPerSecond,
+    ) -> Result<Twist, CoreError> {
         let track = self.track_width.as_f64();
         if !left.is_finite() || !right.is_finite() || !track.is_finite() || track <= 0.0 {
             return Err(CoreError::InvalidInput);
@@ -83,7 +85,10 @@ impl DiffDriveKinematics {
     }
 
     /// Converts wheel linear speed to wheel angular speed.
-    pub fn wheel_angular_vel(&self, linear: MetersPerSecond) -> Result<RadiansPerSecond, CoreError> {
+    pub fn wheel_angular_vel(
+        &self,
+        linear: MetersPerSecond,
+    ) -> Result<RadiansPerSecond, CoreError> {
         let r = self.wheel_radius.as_f64();
         if !linear.is_finite() || !r.is_finite() || r <= 0.0 {
             return Err(CoreError::InvalidInput);
@@ -207,7 +212,14 @@ mod tests {
         let back = kin.forward(l, r).expect("fk");
         assert!((back.linear_x.as_f64() - twist.linear_x.as_f64()).abs() < 1e-9);
         assert!((back.angular_z.as_f64() - twist.angular_z.as_f64()).abs() < 1e-9);
-        assert!((kin.wheel_angular_vel(MetersPerSecond::new(0.5)).expect("w").as_f64() - 10.0).abs() < 1e-9);
+        assert!(
+            (kin.wheel_angular_vel(MetersPerSecond::new(0.5))
+                .expect("w")
+                .as_f64()
+                - 10.0)
+                .abs()
+                < 1e-9
+        );
     }
 
     #[test]

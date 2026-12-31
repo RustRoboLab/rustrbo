@@ -3,12 +3,12 @@
 use std::net::SocketAddr;
 use std::time::Instant;
 
+use axum::Router;
 use axum::extract::State;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse, Json, Response};
 use axum::routing::get;
-use axum::Router;
 use rustrbo_core::geometry::{Pose3D, Twist};
 use rustrbo_core::locomotion::LocomotionMode;
 use rustrbo_core::safety::{FaultKind, HealthStatus, SafetyState};
@@ -212,12 +212,12 @@ pub async fn spawn_server(
     bind_addr: &str,
     state: TelemetryState,
 ) -> Result<RunningTelemetryServer, TelemetryError> {
-    let addr: SocketAddr = bind_addr
-        .parse()
-        .map_err(|e: std::net::AddrParseError| TelemetryError::InvalidAddress {
+    let addr: SocketAddr = bind_addr.parse().map_err(|e: std::net::AddrParseError| {
+        TelemetryError::InvalidAddress {
             addr: bind_addr.to_string(),
             reason: e.to_string(),
-        })?;
+        }
+    })?;
     let listener = TcpListener::bind(addr).await?;
     let local_addr = listener.local_addr()?;
     let router = build_router(state);
@@ -247,9 +247,7 @@ mod tests {
 
     async fn http_get(addr: SocketAddr, path: &str) -> (u16, String) {
         let mut stream = TcpStream::connect(addr).await.expect("connect");
-        let req = format!(
-            "GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n"
-        );
+        let req = format!("GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n");
         stream.write_all(req.as_bytes()).await.expect("write");
         let mut resp = String::new();
         stream.read_to_string(&mut resp).await.expect("read");
@@ -280,11 +278,8 @@ mod tests {
 
         // Publish Autonomous update -> reflected in /state
         let mut next = publisher.current();
-        next.health = HealthStatus::new(
-            SafetyState::Autonomous,
-            None,
-            TimestampNs::from_millis(500),
-        );
+        next.health =
+            HealthStatus::new(SafetyState::Autonomous, None, TimestampNs::from_millis(500));
         next.tick_count = 42;
         next.perception_active = true;
         publisher.publish(next.clone());
