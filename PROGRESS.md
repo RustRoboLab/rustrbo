@@ -4,10 +4,33 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 16 (`crates/bridge` — Zenoh / ROS 2 Interoperability Bridge)
-- **Next Milestone**: Milestone 17 (Dynamic SIL Scenarios & Regression Suite)
+- **Last Completed**: Milestone 17 (Dynamic SIL Scenarios & Regression Suite)
+- **Next Milestone**: Milestone 18 (Hardware Bring-Up Guide, ARM64 Cross-Compile CI & Phase 2 Release Polish)
 
 ## Log
+
+### Milestone 17 — Completed (2026-12-31)
+- Extended `#![no_std]` zero-alloc `crates/hal/src/mock.rs`:
+  - Added `ObstacleRect::distance_to_point`, `DynamicObstacle` (bouncing deterministically within `bounds`), `MAX_DYNAMIC_OBSTACLES`, `SensorNoiseConfig` + SplitMix64 bounded pseudo-Gaussian `deterministic_noise`, `min_obstacle_clearance`, and quadruped body-twist integration + pitch compensation.
+  - Updated `read_lidar` to raycast static and dynamic obstacles with optional reproducible range noise; updated `read_imu` and `read_wheel_odometry` with optional bounded noise.
+  - Re-exported `DynamicObstacle`, `MAX_DYNAMIC_OBSTACLES`, and `SensorNoiseConfig` from `crates/hal/src/lib.rs`.
+- Extended `crates/runtime`:
+  - `cli.rs`: added `ScenarioKind` (`corridor|stairs|dynamic-obstacle|lidar-dropout`), `parse_scenario`, `--scenario`, and `--export-csv`.
+  - `engine.rs`: added `SimulationScenario::from_preset`, `TelemetryCsvRow` + `export_csv`, `RunOptions` + `run_sil_with_options`, live `OccupancyMapper` updates, operator command queue draining (`EmergencyStop`, `ResetSafety`, `SetMode`, `Teleop`), live LiDAR-stamped local grid planning with blocked-waypoint skipping + braking-distance forward yield for dynamic obstacles, and IMU-stabilized quadruped stair climb (`BodyBalanceController` + `StairContactAdapter`).
+  - `main.rs` & `lib.rs`: wired preset scenarios, CSV export, and `TelemetryState::with_commands` into `rustrbo` CLI binary and public exports.
+- Added 4 Phase 2 SIL integration tests in `crates/runtime/tests/sil_harness.rs`:
+  - `live_lidar_mapping_converges_free_and_occupied_cells`
+  - `dynamic_obstacle_avoidance_without_collision`
+  - `operator_estop_via_telemetry_api_halts_robot`
+  - `imu_stabilized_quadruped_stair_climb`
+- Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-hal --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (95 passed: 9 core, 6 config, 6 safety, 13 control, 7 estimation, 10 planning, 4 blackbox, 4 perception-ai, 15 hal, 4 telemetry, 7 bridge, 2 runtime unit, 8 SIL integration; 0 failed)
+  - `cargo run -p rustrbo-runtime -- --help` — PASS
+- Next milestone: **Milestone 18** (Hardware Bring-Up Guide, ARM64 Cross-Compile CI & Phase 2 Release Polish).
 
 ### Milestone 16 — Completed (2026-12-31)
 - Added 12th workspace crate `crates/bridge` (`rustrbo-bridge`) enforcing zero-panic policy (`#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic))]`) and flat dependency graph (depends only on `rustrbo-core`, `serde`, `serde_json`, `thiserror`):

@@ -28,5 +28,8 @@ pub use lidar_codec::{
     LD19_HEADER, LD19_PACKET_LEN, LD19_POINTS_PER_PACKET, LD19_VER_LEN, Ld19Packet, Ld19Point,
     Ld19ScanAssembler, encode_ld19_packet, ld19_crc8, parse_ld19_packet,
 };
-pub use mock::{MAX_MOCK_OBSTACLES, MockHardware, MockHardwareConfig, ObstacleRect, StairProfile};
+pub use mock::{
+    DynamicObstacle, MAX_DYNAMIC_OBSTACLES, MAX_MOCK_OBSTACLES, MockHardware, MockHardwareConfig,
+    ObstacleRect, SensorNoiseConfig, StairProfile,
+};
 pub use uart::{MAX_UART_PAYLOAD, UartConfig, UartDriver, UartFrame, UartLinkState, crc8_xor};
