@@ -1,7 +1,8 @@
-//! Global/local path planning, stair-step feasibility, and Behavior Trees for **RustRbo**.
+//! Global/local path planning, Bayesian 2D occupancy mapping, stair-step feasibility,
+//! and Behavior Trees for **RustRbo**.
 //!
-//! Covers System 1 (`OccupancyGrid`, `AStarPlanner`, `DwaPlanner`) and System 2
-//! (`BehaviorNode`, `Sequence`, `Selector`, `Condition`, `Action`).
+//! Covers System 1 (`OccupancyGrid`, `OccupancyMapper`, `AStarPlanner`, `DwaPlanner`)
+//! and System 2 (`BehaviorNode`, `Sequence`, `Selector`, `Condition`, `Action`).
 
 #![cfg_attr(
     not(test),
@@ -12,6 +13,7 @@ pub mod astar;
 pub mod behavior_tree;
 pub mod dwa;
 pub mod grid;
+pub mod mapper;
 
 pub use astar::{AStarPlanner, PlanningError};
 pub use behavior_tree::{
@@ -19,3 +21,4 @@ pub use behavior_tree::{
 };
 pub use dwa::{DwaConfig, DwaPlanner};
 pub use grid::{CellState, GridCoord, OccupancyGrid, StepFeasibilityConfig, TerrainTransition};
+pub use mapper::{MapperConfig, OccupancyMapper};

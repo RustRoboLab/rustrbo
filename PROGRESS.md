@@ -4,10 +4,21 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 12 (Phase 2: `no_std` LD19 LiDAR CRC-8, WT901 IMU, `CanBus` + `LoopbackCanBus`)
-- **Next Milestone**: Milestone 13 (2D Bayesian Occupancy Mapping & Scan-to-Map Localization)
+- **Last Completed**: Milestone 13 (2D Bayesian `OccupancyMapper` & `#![no_std]` `ScanMatcher`)
+- **Next Milestone**: Milestone 14 (Advanced Quadruped Dynamics — zero-impact swing, IMU balance, stair contact adaptation)
 
 ## Log
+
+### Milestone 13 — Completed (2026-12-31)
+- Implemented `crates/planning/src/mapper.rs` (`OccupancyMapper`, `MapperConfig`): incremental log-odds Bayesian 2D occupancy grid mapper using integer Bresenham raytracing, marking free corridor cells, occupied hit cells, keeping occluded cells `Unknown`, and exporting compact occupancy bytes (`0=free, 1=occupied, 2=unknown`).
+- Implemented `#![no_std]` zero-alloc `crates/estimation/src/scan_matcher.rs` (`ScanMatcher`, `ScanMatchConfig`, `OccupancyMapView`): 2D correlative scan-to-map matcher with smooth 4-neighbor hit kernel and tie-breaking penalty; unit test proves `>= 80%` drift recovery on a synthetic room scan.
+- Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-estimation --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (77 passed: 9 core, 6 config, 6 safety, 10 control, 7 estimation, 10 planning, 4 blackbox, 4 perception-ai, 13 hal, 2 telemetry, 2 runtime unit, 4 SIL integration; 0 failed)
+- Next milestone: **Milestone 14** (Advanced Quadruped Dynamics).
 
 ### Milestone 12 — Completed (2026-12-31)
 - Launched **Phase 2** roadmap (Milestones 12–18) in `ROADMAP.md`: real hardware codecs, 2D SLAM/scan-matching, whole-body quadruped balance, interactive `<canvas>` telemetry + teleop API, Zenoh/ROS 2 bridge crate, dynamic SIL suite, and ARM64 bring-up/release CI.

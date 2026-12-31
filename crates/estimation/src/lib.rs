@@ -1,4 +1,5 @@
-//! State estimation (wheel odometry, legged contact odometry, and EKF) for **RustRbo**.
+//! State estimation (wheel odometry, legged contact odometry, EKF, and 2D scan matcher)
+//! for **RustRbo**.
 //!
 //! Designed as `#![no_std]` with zero heap allocations on System 0 hot paths.
 
@@ -10,6 +11,8 @@
 
 pub mod ekf;
 pub mod odometry;
+pub mod scan_matcher;
 
 pub use ekf::{EkfConfig, PlanarEkf, STATE_DIM};
 pub use odometry::{LegKinematicsParams, LeggedOdometryIntegrator, WheelOdometryIntegrator};
+pub use scan_matcher::{OccupancyMapView, ScanMatchConfig, ScanMatchResult, ScanMatcher};
