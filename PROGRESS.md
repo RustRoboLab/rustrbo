@@ -4,10 +4,21 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 8 (`rustrbo-hal` — `no_std` Mock SIL, SocketCAN MIT, UART/RS485)
-- **Next Milestone**: Milestone 9 (`rustrbo-telemetry` — Axum HTTP/WS dashboard)
+- **Last Completed**: Milestone 9 (`rustrbo-telemetry` — Axum HTTP/WS dashboard)
+- **Next Milestone**: Milestone 10 (`rustrbo-runtime` + headless SIL integration tests)
 
 ## Log
+
+### Milestone 9 — Completed (2026-12-31)
+- Added `axum` (`0.8`, `ws` feature) and Tokio `net` feature to root workspace dependencies.
+- Implemented `crates/telemetry` (`rustrbo-telemetry`):
+  - `server.rs`: `TelemetrySnapshot`, `HealthResponse`, non-blocking `TelemetryPublisher` / `TelemetryState` (`tokio::sync::watch`), Axum router serving `/`, `/health` (`200 OK` / `503 SERVICE_UNAVAILABLE` on safe-stop), `/state` (JSON), and `/ws` (WebSocket fanout), plus `spawn_server` with graceful shutdown.
+  - `dashboard.rs`: embedded single-page dark-mode HTML/JS live diagnostics dashboard with WebSocket auto-reconnect and `/state` initial fetch.
+- Verification:
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (64 passed: 9 core, 6 config, 6 safety, 10 control, 6 estimation, 9 planning, 4 blackbox, 4 perception-ai, 8 hal, 2 telemetry; 0 failed)
+- Next milestone: **Milestone 10** (`rustrbo-runtime` + SIL integration tests).
 
 ### Milestone 8 — Completed (2026-12-31)
 - Implemented `#![no_std]` zero-alloc `crates/hal` (`rustrbo-hal`):

@@ -8,3 +8,8 @@ description = "Lightweight Axum HTTP/WebSocket telemetry server and live diagnos
 
 [dependencies]
 rustrbo-core = { workspace = true }
+axum = { workspace = true }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
