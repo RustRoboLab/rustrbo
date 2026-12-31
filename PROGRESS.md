@@ -4,10 +4,24 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 11 (Polish, Hardware BOM, GitHub Actions CI, `cargo fmt`) — **ALL 11 MILESTONES COMPLETE**
-- **Next Milestone**: None — ready to push to `origin/main` and begin hardware bring-up!
+- **Last Completed**: Milestone 12 (Phase 2: `no_std` LD19 LiDAR CRC-8, WT901 IMU, `CanBus` + `LoopbackCanBus`)
+- **Next Milestone**: Milestone 13 (2D Bayesian Occupancy Mapping & Scan-to-Map Localization)
 
 ## Log
+
+### Milestone 12 — Completed (2026-12-31)
+- Launched **Phase 2** roadmap (Milestones 12–18) in `ROADMAP.md`: real hardware codecs, 2D SLAM/scan-matching, whole-body quadruped balance, interactive `<canvas>` telemetry + teleop API, Zenoh/ROS 2 bridge crate, dynamic SIL suite, and ARM64 bring-up/release CI.
+- Extended `#![no_std]` zero-alloc `crates/hal` (`rustrbo-hal`):
+  - `lidar_codec.rs`: 47-byte LD19 packet codec with CRC-8 (`0x4D`), range/intensity filtering, and 360° degree-bin `Ld19ScanAssembler`.
+  - `imu_codec.rs`: 11-byte WitMotion WT901 binary codec (`0x51` accel, `0x52` gyro, `0x53` RPY) with wrapping checksum and 3-packet `Wt901Assembler` emitting SI `ImuSample`.
+  - `can_mit.rs`: added hardware-independent `CanBus` trait and fixed-capacity FIFO `LoopbackCanBus<N>`.
+- Verification:
+  - `cargo fmt --all -- --check` — PASS
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-hal --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (75 passed: 9 core, 6 config, 6 safety, 10 control, 6 estimation, 9 planning, 4 blackbox, 4 perception-ai, 13 hal, 2 telemetry, 2 runtime unit, 4 SIL integration; 0 failed)
+- Next milestone: **Milestone 13** (2D Bayesian Occupancy Mapping & Scan-to-Map Localization).
 
 ### Milestone 11 — Completed (2026-12-31)
 - Added `repository.workspace = true` to all 11 member `Cargo.toml` manifests (eliminating all Cargo workspace warnings).

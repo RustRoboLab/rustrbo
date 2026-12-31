@@ -45,10 +45,79 @@ impl Default for MitCanLimits {
 }
 
 /// Raw 8-byte CAN 2.0A frame for MIT BLDC actuators.
-#[derive(Copy, Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Copy, Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 pub struct MitCanFrame {
     pub can_id: u16,
     pub data: [u8; 8],
+}
+
+/// Hardware-independent CAN bus transport trait for zero-alloc System 0 loops.
+pub trait CanBus {
+    fn send_frame(&mut self, frame: &MitCanFrame) -> Result<(), CoreError>;
+    fn recv_frame(&mut self) -> Result<Option<MitCanFrame>, CoreError>;
+}
+
+/// Fixed-capacity in-memory FIFO loopback CAN bus for SIL tests without Linux SocketCAN.
+#[derive(Clone, Debug)]
+pub struct LoopbackCanBus<const N: usize> {
+    buf: [MitCanFrame; N],
+    head: usize,
+    tail: usize,
+    len: usize,
+}
+
+impl<const N: usize> Default for LoopbackCanBus<N> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<const N: usize> LoopbackCanBus<N> {
+    pub const fn new() -> Self {
+        Self {
+            buf: [MitCanFrame {
+                can_id: 0,
+                data: [0; 8],
+            }; N],
+            head: 0,
+            tail: 0,
+            len: 0,
+        }
+    }
+
+    #[inline]
+    pub const fn len(&self) -> usize {
+        self.len
+    }
+
+    #[inline]
+    pub const fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+}
+
+impl<const N: usize> CanBus for LoopbackCanBus<N> {
+    fn send_frame(&mut self, frame: &MitCanFrame) -> Result<(), CoreError> {
+        if N == 0 || self.len >= N {
+            return Err(CoreError::BufferFull);
+        }
+        if let Some(slot) = self.buf.get_mut(self.tail) {
+            *slot = *frame;
+        }
+        self.tail = (self.tail + 1) % N;
+        self.len = self.len.saturating_add(1);
+        Ok(())
+    }
+
+    fn recv_frame(&mut self) -> Result<Option<MitCanFrame>, CoreError> {
+        if self.len == 0 {
+            return Ok(None);
+        }
+        let frame = self.buf.get(self.head).copied();
+        self.head = (self.head + 1) % N;
+        self.len = self.len.saturating_sub(1);
+        Ok(frame)
+    }
 }
 
 #[inline]
@@ -373,5 +442,33 @@ mod tests {
         drv.on_rx_frame(TimestampNs::from_millis(370));
         assert_eq!(drv.state(), CanLinkState::Ready);
         assert_eq!(drv.rx_frames, 1);
+    }
+
+    #[test]
+    fn loopback_can_bus_fifo_and_overflow() {
+        let mut bus: LoopbackCanBus<4> = LoopbackCanBus::new();
+        assert!(bus.is_empty());
+        assert_eq!(bus.recv_frame(), Ok(None));
+
+        for id in 1u16..=4 {
+            let f = MitCanFrame {
+                can_id: id,
+                data: [id as u8; 8],
+            };
+            assert_eq!(bus.send_frame(&f), Ok(()));
+        }
+        assert_eq!(bus.len(), 4);
+        assert_eq!(
+            bus.send_frame(&MitCanFrame {
+                can_id: 5,
+                data: [5; 8],
+            }),
+            Err(CoreError::BufferFull)
+        );
+        for id in 1u16..=4 {
+            let got = bus.recv_frame().expect("ok").expect("frame");
+            assert_eq!(got.can_id, id);
+        }
+        assert!(bus.is_empty());
     }
 }
