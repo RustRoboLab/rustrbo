@@ -8,3 +8,5 @@ description = "Wheel odometry, legged contact odometry, and Extended Kalman Filt
 
 [dependencies]
 rustrbo-core = { workspace = true }
+libm = { workspace = true }
+serde = { workspace = true }

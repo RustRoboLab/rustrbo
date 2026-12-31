@@ -4,10 +4,21 @@ Tracks completed milestones, verification commands, and the next scheduled miles
 
 ## Status
 
-- **Last Completed**: Milestone 3 (`rustrbo-control` — DiffDrive & Quadruped IK/Gait/Stairs)
-- **Next Milestone**: Milestone 4 (`rustrbo-estimation` — Odometry & EKF)
+- **Last Completed**: Milestone 4 (`rustrbo-estimation` — Wheel/Legged Odometry & EKF)
+- **Next Milestone**: Milestone 5 (`rustrbo-planning` — Occupancy Grid, A*, DWA, Stairs, BT)
 
 ## Log
+
+### Milestone 4 — Completed (2026-12-31)
+- Implemented `#![no_std]` zero-alloc `crates/estimation` (`rustrbo-estimation`):
+  - `odometry.rs`: `WheelOdometryIntegrator` (RK2 midpoint integration with `track_width` validation) and `LeggedOdometryIntegrator` (3-DOF FK contact-based body displacement and height estimation matching `rustrbo-control` joint conventions, ignoring swing legs).
+  - `ekf.rs`: stack-allocated 5-state `PlanarEkf` (`[px, py, theta, v, omega]`) with sequential scalar Kalman updates (no matrix inversion), angle wraparound normalization across `±π`, enforced covariance symmetry/positive diagonal, and `StateEstimator` impl returning `Pose3D`.
+- Verification:
+  - `cargo check -p rustrbo-core --no-default-features` — PASS
+  - `cargo check -p rustrbo-estimation --no-default-features` — PASS
+  - `cargo clippy --workspace --all-targets -- -D warnings` — PASS (0 warnings)
+  - `cargo test --workspace` — PASS (37 passed: 9 core, 6 config, 6 safety, 10 control, 6 estimation; 0 failed)
+- Next milestone: **Milestone 5** (`rustrbo-planning`).
 
 ### Milestone 3 — Completed (2026-12-31)
 - Implemented `#![no_std]` zero-alloc `crates/control` (`rustrbo-control`):
